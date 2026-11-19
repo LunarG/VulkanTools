@@ -19,14 +19,12 @@ cmake_minimum_required(VERSION 3.22.1)
 # The VERSION field is generated with the "--generated-version" flag in the generate_source.py script
 project(VULKAN_TOOLS VERSION 1.4.369 LANGUAGES CXX)
 
-find_package(Qt6 COMPONENTS Core Gui Widgets Network QUIET)
-if(Qt6_FOUND)
-  get_target_property(QT_TARGET_TYPE Qt6::Core TYPE)
-endif()
-
-if(WIN32 AND (QT_TARGET_TYPE STREQUAL STATIC_LIBRARY))
-  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-  message(STATUS "INFO: linking against static runtime")
+if (WIN32)
+    option(STATIC_LINK_MSVC_RUNTIME_LIBRARY "Forces linking to the static MSVC CRT library")
+    if (STATIC_LINK_MSVC_RUNTIME_LIBRARY)
+        set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+        message(STATUS "INFO: linking against static MSVC CRT")
+    endif()
 endif()
 
 add_subdirectory(scripts)
@@ -35,6 +33,11 @@ find_package(VulkanHeaders ${PROJECT_VERSION} REQUIRED CONFIG)
 find_package(VulkanLoader CONFIG)
 find_package(VulkanUtilityLibraries REQUIRED CONFIG)
 find_package(valijson REQUIRED CONFIG)
+
+find_package(Qt6 COMPONENTS Core Gui Widgets Network QUIET)
+if(Qt6_FOUND)
+  get_target_property(QT_TARGET_TYPE Qt6::Core TYPE)
+endif()
 
 # Workaround AppleClang using the wrong headers when there are headers in /usr/local/include
 if (CMAKE_CXX_COMPILER_ID STREQUAL AppleClang AND TARGET Vulkan::Headers AND TARGET Vulkan::UtilityHeaders AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.25)
@@ -63,11 +66,18 @@ option(BUILD_TESTS "Build tests")
 option(RUN_ON_CI "Build only tests that can run on C.I." ON)
 
 if(BUILD_TESTS)
-    if (WIN32 AND (QT_TARGET_TYPE STREQUAL STATIC_LIBRARY) AND (NOT UPDATE_DEPS))
-        message(WARNING "Static Qt detected! Dependencies must use the static runtime too. "
-          "Please re-run update_deps.py with:  '--gtest-shared-libs=OFF', "
-          "'--gtest-force-shared-crt=OFF' and "
-          "'--cmake_var 'CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded$<$<CONFIG:Debug>:Debug>''")
+    if (WIN32 AND (QT_TARGET_TYPE STREQUAL STATIC_LIBRARY))
+        if (UPDATE_DEPS AND (NOT STATIC_LINK_MSVC_RUNTIME_LIBRARY))
+            message(FATAL_ERROR "Static Qt detected! When UPDATE_DEPS is on, using a static Qt without setting
+                STATIC_LINK_MSVC_RUNTIME_LIBRARY is not supported due to dependencies not using a static CRT.
+                Either set BUILD_TESTS to OFF or set STATIC_LINK_MSVC_RUNTIME_LIBRARY to ON.
+                This ensures vkconfig, tests, and their dependencies all uniformly link to the static CRT.")
+        elseif(NOT UPDATE_DEPS)
+            message(WARNING "Static Qt detected! Dependencies must use the static runtime too. "
+            "Please re-run update_deps.py with:  '--gtest-shared-libs=OFF', "
+            "'--gtest-force-shared-crt=OFF' and "
+            "'--cmake_var 'CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded$<$<CONFIG:Debug>:Debug>''")
+        endif()
     endif()
     enable_testing()
     find_package(GTest REQUIRED CONFIG)
@@ -138,10 +148,18 @@ if(BUILD_LAYERMGR)
         if (WIN32)
             # Minimize what Windows.h leaks
             add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN)
+
+            # If the Qt we are linking against was built as a static library then we need to ensure everything uses the static CRT.
+            if (QT_TARGET_TYPE STREQUAL STATIC_LIBRARY AND NOT STATIC_LINK_MSVC_RUNTIME_LIBRARY)
+                set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+                message(STATUS "INFO: Using a static Qt, linking vkconfig against static MSVC CRT. ")
+            endif()
         endif()
 
         add_subdirectory(vkconfig_core)
         add_subdirectory(vkconfig_cmd)
         add_subdirectory(vkconfig_gui)
+
+
     endif()
 endif()
