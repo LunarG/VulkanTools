@@ -54,7 +54,7 @@ jobs:
             ${{ github.workspace }}/external/googletest/build/install
           key: linux-dependencies-back-compat-${{ hashfiles('scripts/known_good.json') }}
       - run: sudo apt-get -qq update && sudo apt-get install -y libwayland-dev xorg-dev
-      - run: cmake -S . -B build/ -D UPDATE_DEPS=ON -D CMAKE_BUILD_TYPE=Debug
+      - run: cmake -S . -B build/ -D UPDATE_DEPS=ON -D CMAKE_BUILD_TYPE=Debug -D UPDATE_DEPS_DIR=${{ github.workspace }}/external
         env:
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
@@ -103,7 +103,7 @@ jobs:
         key: linux-dependencies-${{ hashfiles('scripts/known_good.json') }}
     - run: python3 -m pip install pyparsing
     - run: python3 scripts/github_ci_linux.py --config Debug --tests GitHubCI
-    - run: python3 scripts/generate_source.py --verify external/Vulkan-Headers/registry
+    - run: python3 scripts/generate_source.py --verify external/Vulkan-Headers/build/install/share/vulkan/registry
       # Only main saves caches. PR caches can't be restored by other PRs, and they fill the 10 GB repo quota
       # which evicts the caches saved from main.
     - name: Save external dependencies
@@ -142,7 +142,7 @@ jobs:
             ${{ github.workspace }}/external/valijson/build/install
             ${{ github.workspace }}/external/googletest/build/install
           key: windows-dependencies-${{ hashfiles('scripts/known_good.json') }}
-      - run: cmake -S . -B build -D UPDATE_DEPS=ON -D BUILD_TESTS=ON -D RUN_ON_GITHUB=ON -D CMAKE_BUILD_TYPE=Debug -D UPDATE_DEPS_SKIP_EXISTING_INSTALL=ON -G Ninja
+      - run: cmake -S . -B build -D UPDATE_DEPS=ON -D BUILD_TESTS=ON -D RUN_ON_GITHUB=ON -D CMAKE_BUILD_TYPE=Debug -D UPDATE_DEPS_SKIP_EXISTING_INSTALL=ON -D UPDATE_DEPS_DIR=${{ github.workspace }}/external -G Ninja
       - run: cmake --build build
       - run: ctest --output-on-failure --test-dir build --timeout 10
       - run: cmake --install build --prefix build/install
@@ -176,6 +176,7 @@ jobs:
           -D ANDROID_USE_LEGACY_TOOLCHAIN_FILE=NO \
           -D CMAKE_BUILD_TYPE=Release \
           -D UPDATE_DEPS=ON \
+          -D UPDATE_DEPS_DIR=${{ github.workspace }}/external \
           -G "Ninja"
       - run: cmake --build build
       - run: cmake --install build --prefix build/install
@@ -210,6 +211,7 @@ jobs:
           -D UPDATE_DEPS=ON \
           -D BUILD_WERROR=ON \
           -D UPDATE_DEPS_SKIP_EXISTING_INSTALL=ON \
+          -D UPDATE_DEPS_DIR=${{ github.workspace }}/external \
           -G "Ninja"
       - run: cmake --build build
       - run: cmake --install build --prefix build/install
@@ -260,7 +262,8 @@ jobs:
             -D CMAKE_BUILD_TYPE=Debug \
             -D UPDATE_DEPS=ON \
             -D BUILD_WERROR=ON \
-            -D UPDATE_DEPS_SKIP_EXISTING_INSTALL=ON
+            -D UPDATE_DEPS_SKIP_EXISTING_INSTALL=ON \
+            -D UPDATE_DEPS_DIR=${{ github.workspace }}/external
           env:
             LDFLAGS: -Wl,-fatal_warnings
             CMAKE_GENERATOR: Ninja
@@ -315,7 +318,7 @@ jobs:
       - name: GCC Version
         run: gcc --version # If this fails MINGW is not setup correctly
       - name: Configure
-        run: cmake -S. -B build -D UPDATE_DEPS=ON -D CMAKE_BUILD_TYPE=Release -D UPDATE_DEPS_SKIP_EXISTING_INSTALL=ON
+        run: cmake -S. -B build -D UPDATE_DEPS=ON -D CMAKE_BUILD_TYPE=Release -D UPDATE_DEPS_SKIP_EXISTING_INSTALL=ON -D UPDATE_DEPS_DIR=${{ github.workspace }}/external
         env:
           LDFLAGS: -fuse-ld=lld # MINGW linking is very slow. Use llvm linker instead.
           CMAKE_C_COMPILER_LAUNCHER: ccache
