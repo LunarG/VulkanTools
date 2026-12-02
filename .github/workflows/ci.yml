@@ -40,6 +40,19 @@ jobs:
       - uses: hendrikmuhs/ccache-action@v1.2
         with:
           key: linux_back_compat
+      # Only install dirs are cached for update_deps.py (skipped via UPDATE_DEPS_SKIP_EXISTING_INSTALL)
+      - name: Cache external dependencies
+        id: cache-deps
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ${{ github.workspace }}/external/Vulkan-Headers/build/install
+            ${{ github.workspace }}/external/Vulkan-Utility-Libraries/build/install
+            ${{ github.workspace }}/external/Vulkan-Loader/build/install
+            ${{ github.workspace }}/external/Vulkan-Tools/build/install
+            ${{ github.workspace }}/external/valijson/build/install
+            ${{ github.workspace }}/external/googletest/build/install
+          key: linux-dependencies-back-compat-${{ hashfiles('scripts/known_good.json') }}
       - run: sudo apt-get -qq update && sudo apt-get install -y libwayland-dev xorg-dev
       - run: cmake -S . -B build/ -D UPDATE_DEPS=ON -D CMAKE_BUILD_TYPE=Debug
         env:
@@ -49,6 +62,20 @@ jobs:
           LDFLAGS: -Wl,--fatal-warnings
       - run: cmake --build build
       - run: cmake --install build --prefix /tmp
+      # Only main saves caches. PR caches can't be restored by other PRs, and they fill the 10 GB repo quota
+      # which evicts the caches saved from main.
+      - name: Save external dependencies
+        if: github.ref == 'refs/heads/main' && steps.cache-deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ${{ github.workspace }}/external/Vulkan-Headers/build/install
+            ${{ github.workspace }}/external/Vulkan-Utility-Libraries/build/install
+            ${{ github.workspace }}/external/Vulkan-Loader/build/install
+            ${{ github.workspace }}/external/Vulkan-Tools/build/install
+            ${{ github.workspace }}/external/valijson/build/install
+            ${{ github.workspace }}/external/googletest/build/install
+          key: linux-dependencies-back-compat-${{ hashfiles('scripts/known_good.json') }}
 
   linux:
     runs-on: ubuntu-latest
@@ -61,9 +88,36 @@ jobs:
     - name: Clone repository
       uses: actions/checkout@v7
     - run: sudo apt-get -qq update && sudo apt-get install -y libwayland-dev xorg-dev
+    # Only install dirs are cached for update_deps.py (skipped via UPDATE_DEPS_SKIP_EXISTING_INSTALL)
+    - name: Cache external dependencies
+      id: cache-deps
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          ${{ github.workspace }}/external/Vulkan-Headers/build/install
+          ${{ github.workspace }}/external/Vulkan-Utility-Libraries/build/install
+          ${{ github.workspace }}/external/Vulkan-Loader/build/install
+          ${{ github.workspace }}/external/Vulkan-Tools/build/install
+          ${{ github.workspace }}/external/valijson/build/install
+          ${{ github.workspace }}/external/googletest/build/install
+        key: linux-dependencies-${{ hashfiles('scripts/known_good.json') }}
     - run: python3 -m pip install pyparsing
     - run: python3 scripts/github_ci_linux.py --config Debug --tests GitHubCI
     - run: python3 scripts/generate_source.py --verify external/Vulkan-Headers/registry
+      # Only main saves caches. PR caches can't be restored by other PRs, and they fill the 10 GB repo quota
+      # which evicts the caches saved from main.
+    - name: Save external dependencies
+      if: github.ref == 'refs/heads/main' && steps.cache-deps.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          ${{ github.workspace }}/external/Vulkan-Headers/build/install
+          ${{ github.workspace }}/external/Vulkan-Utility-Libraries/build/install
+          ${{ github.workspace }}/external/Vulkan-Loader/build/install
+          ${{ github.workspace }}/external/Vulkan-Tools/build/install
+          ${{ github.workspace }}/external/valijson/build/install
+          ${{ github.workspace }}/external/googletest/build/install
+        key: linux-dependencies-${{ hashfiles('scripts/known_good.json') }}
 
   windows:
     runs-on: windows-latest
@@ -75,10 +129,37 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.9.3'
-      - run: cmake -S . -B build -D UPDATE_DEPS=ON -D BUILD_TESTS=ON -D RUN_ON_GITHUB=ON -D CMAKE_BUILD_TYPE=Debug -G Ninja
+      # Only install dirs are cached for update_deps.py (skipped via UPDATE_DEPS_SKIP_EXISTING_INSTALL)
+      - name: Cache external dependencies
+        id: cache-deps
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ${{ github.workspace }}/external/Vulkan-Headers/build/install
+            ${{ github.workspace }}/external/Vulkan-Utility-Libraries/build/install
+            ${{ github.workspace }}/external/Vulkan-Loader/build/install
+            ${{ github.workspace }}/external/Vulkan-Tools/build/install
+            ${{ github.workspace }}/external/valijson/build/install
+            ${{ github.workspace }}/external/googletest/build/install
+          key: windows-dependencies-${{ hashfiles('scripts/known_good.json') }}
+      - run: cmake -S . -B build -D UPDATE_DEPS=ON -D BUILD_TESTS=ON -D RUN_ON_GITHUB=ON -D CMAKE_BUILD_TYPE=Debug -D UPDATE_DEPS_SKIP_EXISTING_INSTALL=ON -G Ninja
       - run: cmake --build build
       - run: ctest --output-on-failure --test-dir build --timeout 10
       - run: cmake --install build --prefix build/install
+      # Only main saves caches. PR caches can't be restored by other PRs, and they fill the 10 GB repo quota
+      # which evicts the caches saved from main.
+      - name: Save external dependencies
+        if: github.ref == 'refs/heads/main' && steps.cache-deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ${{ github.workspace }}/external/Vulkan-Headers/build/install
+            ${{ github.workspace }}/external/Vulkan-Utility-Libraries/build/install
+            ${{ github.workspace }}/external/Vulkan-Loader/build/install
+            ${{ github.workspace }}/external/Vulkan-Tools/build/install
+            ${{ github.workspace }}/external/valijson/build/install
+            ${{ github.workspace }}/external/googletest/build/install
+          key: windows-dependencies-${{ hashfiles('scripts/known_good.json') }}
 
   android:
     runs-on: ubuntu-latest
@@ -109,15 +190,43 @@ jobs:
         with:
           version: '6.9.3'
       - uses: lukka/get-cmake@latest
+      # Only install dirs are cached for update_deps.py (skipped via UPDATE_DEPS_SKIP_EXISTING_INSTALL)
+      - name: Cache external dependencies
+        id: cache-deps
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ${{ github.workspace }}/external/Vulkan-Headers/build/install
+            ${{ github.workspace }}/external/Vulkan-Utility-Libraries/build/install
+            ${{ github.workspace }}/external/Vulkan-Loader/build/install
+            ${{ github.workspace }}/external/Vulkan-Tools/build/install
+            ${{ github.workspace }}/external/valijson/build/install
+            ${{ github.workspace }}/external/googletest/build/install
+          key: macos-dependencies-${{ hashfiles('scripts/known_good.json') }}
       - name: Configure
         run: |
           cmake -S . -B build/ \
           -D CMAKE_BUILD_TYPE=Debug \
           -D UPDATE_DEPS=ON \
           -D BUILD_WERROR=ON \
+          -D UPDATE_DEPS_SKIP_EXISTING_INSTALL=ON \
           -G "Ninja"
       - run: cmake --build build
       - run: cmake --install build --prefix build/install
+      # Only main saves caches. PR caches can't be restored by other PRs, and they fill the 10 GB repo quota
+      # which evicts the caches saved from main.
+      - name: Save external dependencies
+        if: github.ref == 'refs/heads/main' && steps.cache-deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ${{ github.workspace }}/external/Vulkan-Headers/build/install
+            ${{ github.workspace }}/external/Vulkan-Utility-Libraries/build/install
+            ${{ github.workspace }}/external/Vulkan-Loader/build/install
+            ${{ github.workspace }}/external/Vulkan-Tools/build/install
+            ${{ github.workspace }}/external/valijson/build/install
+            ${{ github.workspace }}/external/googletest/build/install
+          key: macos-dependencies-${{ hashfiles('scripts/known_good.json') }}
 
   apple-cross-compile:
     name: iOS
@@ -129,6 +238,19 @@ jobs:
           with:
             python-version: '3.11'
         - uses: lukka/get-cmake@latest
+        # Only install dirs are cached for update_deps.py (skipped via UPDATE_DEPS_SKIP_EXISTING_INSTALL)
+        - name: Cache external dependencies
+          id: cache-deps
+          uses: actions/cache/restore@v6
+          with:
+            path: |
+              ${{ github.workspace }}/external/Vulkan-Headers/build/install
+              ${{ github.workspace }}/external/Vulkan-Utility-Libraries/build/install
+              ${{ github.workspace }}/external/Vulkan-Loader/build/install
+              ${{ github.workspace }}/external/Vulkan-Tools/build/install
+              ${{ github.workspace }}/external/valijson/build/install
+              ${{ github.workspace }}/external/googletest/build/install
+            key: macos-cross-compile-dependencies-${{ hashfiles('scripts/known_good.json') }}
         - name: Generate build files
           run: |
             cmake -S . -B build \
@@ -137,7 +259,8 @@ jobs:
             -D CMAKE_OSX_ARCHITECTURES=arm64 \
             -D CMAKE_BUILD_TYPE=Debug \
             -D UPDATE_DEPS=ON \
-            -D BUILD_WERROR=ON
+            -D BUILD_WERROR=ON \
+            -D UPDATE_DEPS_SKIP_EXISTING_INSTALL=ON
           env:
             LDFLAGS: -Wl,-fatal_warnings
             CMAKE_GENERATOR: Ninja
@@ -145,6 +268,20 @@ jobs:
         - run: cmake --install build --prefix /tmp
         # Helps verify useful details about the dylib (platform, minos, sdk)
         - run: vtool -show-build /tmp/lib/VkLayer_api_dump.framework/VkLayer_api_dump
+        # Only main saves caches. PR caches can't be restored by other PRs, and they fill the 10 GB repo quota
+        # which evicts the caches saved from main.
+        - name: Save external dependencies
+          if: github.ref == 'refs/heads/main' && steps.cache-deps.outputs.cache-hit != 'true'
+          uses: actions/cache/save@v6
+          with:
+            path: |
+              ${{ github.workspace }}/external/Vulkan-Headers/build/install
+              ${{ github.workspace }}/external/Vulkan-Utility-Libraries/build/install
+              ${{ github.workspace }}/external/Vulkan-Loader/build/install
+              ${{ github.workspace }}/external/Vulkan-Tools/build/install
+              ${{ github.workspace }}/external/valijson/build/install
+              ${{ github.workspace }}/external/googletest/build/install
+            key: macos-cross-compile-dependencies-${{ hashfiles('scripts/known_good.json') }}
 
   mingw:
     runs-on: windows-latest
@@ -162,10 +299,23 @@ jobs:
         with:
           python-version: '3.11'
       - uses: lukka/get-cmake@latest
+      # Only install dirs are cached for update_deps.py (skipped via UPDATE_DEPS_SKIP_EXISTING_INSTALL)
+      - name: Cache external dependencies
+        id: cache-deps
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ${{ github.workspace }}/external/Vulkan-Headers/build/install
+            ${{ github.workspace }}/external/Vulkan-Utility-Libraries/build/install
+            ${{ github.workspace }}/external/Vulkan-Loader/build/install
+            ${{ github.workspace }}/external/Vulkan-Tools/build/install
+            ${{ github.workspace }}/external/valijson/build/install
+            ${{ github.workspace }}/external/googletest/build/install
+          key: mingw-dependencies-${{ hashfiles('scripts/known_good.json') }}
       - name: GCC Version
         run: gcc --version # If this fails MINGW is not setup correctly
       - name: Configure
-        run: cmake -S. -B build -D UPDATE_DEPS=ON -D CMAKE_BUILD_TYPE=Release
+        run: cmake -S. -B build -D UPDATE_DEPS=ON -D CMAKE_BUILD_TYPE=Release -D UPDATE_DEPS_SKIP_EXISTING_INSTALL=ON
         env:
           LDFLAGS: -fuse-ld=lld # MINGW linking is very slow. Use llvm linker instead.
           CMAKE_C_COMPILER_LAUNCHER: ccache
@@ -173,6 +323,20 @@ jobs:
           CMAKE_GENERATOR: Ninja
       - run: cmake --build build
       - run: cmake --install build --prefix build/install
+      # Only main saves caches. PR caches can't be restored by other PRs, and they fill the 10 GB repo quota
+      # which evicts the caches saved from main.
+      - name: Save external dependencies
+        if: github.ref == 'refs/heads/main' && steps.cache-deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ${{ github.workspace }}/external/Vulkan-Headers/build/install
+            ${{ github.workspace }}/external/Vulkan-Utility-Libraries/build/install
+            ${{ github.workspace }}/external/Vulkan-Loader/build/install
+            ${{ github.workspace }}/external/Vulkan-Tools/build/install
+            ${{ github.workspace }}/external/valijson/build/install
+            ${{ github.workspace }}/external/googletest/build/install
+          key: mingw-dependencies-${{ hashfiles('scripts/known_good.json') }}
 
   chromium:
     runs-on: ubuntu-latest
