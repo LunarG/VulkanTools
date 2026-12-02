@@ -572,8 +572,8 @@ class GoodRepo(object):
             # We could make this "more correct" and add to the known_good.json file, but at that
             # point, let's just move over to using a "real" package manager like vcpkg
             cache_dir = [
-                "/media/nas/smb_share/ci-build-resources/vvl_update_deps_cache",
-                "Z:\\ci-build-resources\\vvl_update_deps_cache",
+                "/media/nas/smb_share/ci-build-resources/lvt_update_deps_cache",
+                "Z:\\ci-build-resources\\lvt_update_deps_cache",
             ]
             for dir in cache_dir:
                 if not os.path.isdir(dir):
