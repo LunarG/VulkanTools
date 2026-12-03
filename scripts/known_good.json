@@ -62,7 +62,8 @@
                 }
             ],
             "cmake_options": [
-                "-DBUILD_CUBE=OFF"
+                "-DBUILD_CUBE=OFF",
+                "-DINSTALL_ICD=ON"
             ],
             "build_platforms": [
                 "windows",
