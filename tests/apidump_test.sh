@@ -55,7 +55,8 @@ fi
 pushd $(dirname "${BASH_SOURCE[0]}")
 
 VULKANINFO="$VULKAN_TOOLS_BUILD_DIR/install/bin/vulkaninfo"
-VK_ICD_FILENAMES="$VULKAN_TOOLS_BUILD_DIR/icd/VkICD_mock_icd.json" \
+VK_ICD_FILENAMES="$VULKAN_TOOLS_BUILD_DIR/install/share/vulkan/icd.d/VkICD_mock_icd.json" \
+LD_LIBRARY_PATH="$VULKAN_TOOLS_BUILD_DIR/install/lib" \
     VK_INSTANCE_LAYERS=VK_LAYER_LUNARG_api_dump \
     "$VULKANINFO" --show-formats > apidump_file.tmp
 
