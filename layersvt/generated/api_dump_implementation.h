@@ -3275,14 +3275,6 @@ void dump_VkStructureType(const VkStructureType object, const ApiDumpSettings& s
         case VK_STRUCTURE_TYPE_SHADER_MODULE_VALIDATION_CACHE_CREATE_INFO_EXT:
             dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_SHADER_MODULE_VALIDATION_CACHE_CREATE_INFO_EXT", static_cast<uint32_t>(object));
             break;
-#if defined(VK_ENABLE_BETA_EXTENSIONS)
-        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR:
-            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR", static_cast<uint32_t>(object));
-            break;
-        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR:
-            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR", static_cast<uint32_t>(object));
-            break;
-#endif  // VK_ENABLE_BETA_EXTENSIONS
         case VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_SHADING_RATE_IMAGE_STATE_CREATE_INFO_NV:
             dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_SHADING_RATE_IMAGE_STATE_CREATE_INFO_NV", static_cast<uint32_t>(object));
             break;
@@ -4660,15 +4652,6 @@ void dump_VkStructureType(const VkStructureType object, const ApiDumpSettings& s
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_NV:
             dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_NV", static_cast<uint32_t>(object));
             break;
-        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV:
-            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV", static_cast<uint32_t>(object));
-            break;
-        case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV:
-            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV", static_cast<uint32_t>(object));
-            break;
-        case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV:
-            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV", static_cast<uint32_t>(object));
-            break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_SPARSE_ADDRESS_SPACE_FEATURES_NV:
             dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_SPARSE_ADDRESS_SPACE_FEATURES_NV", static_cast<uint32_t>(object));
             break;
@@ -5526,6 +5509,9 @@ void dump_VkStructureType(const VkStructureType object, const ApiDumpSettings& s
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DATA_GRAPH_NEURAL_ACCELERATOR_STATISTICS_FEATURES_ARM:
             dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DATA_GRAPH_NEURAL_ACCELERATOR_STATISTICS_FEATURES_ARM", static_cast<uint32_t>(object));
             break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT", static_cast<uint32_t>(object));
+            break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT:
             dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT", static_cast<uint32_t>(object));
             break;
@@ -5547,6 +5533,21 @@ void dump_VkStructureType(const VkStructureType object, const ApiDumpSettings& s
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_DECODE_VECTOR_FEATURES_NV:
             dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_DECODE_VECTOR_FEATURES_NV", static_cast<uint32_t>(object));
             break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT", static_cast<uint32_t>(object));
+            break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIVATE_DATA_BASE_HANDLE_FEATURES_NV:
             dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIVATE_DATA_BASE_HANDLE_FEATURES_NV", static_cast<uint32_t>(object));
             break;
@@ -5561,6 +5562,12 @@ void dump_VkStructureType(const VkStructureType object, const ApiDumpSettings& s
             break;
         case VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE:
             dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV", static_cast<uint32_t>(object));
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE:
             dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE", static_cast<uint32_t>(object));
@@ -8694,12 +8701,6 @@ void dump_VkComponentTypeKHR(const VkComponentTypeKHR object, const ApiDumpSetti
         case VK_COMPONENT_TYPE_BFLOAT16_KHR:
             dump_enum<Format>(settings, "VK_COMPONENT_TYPE_BFLOAT16_KHR", static_cast<uint32_t>(object));
             break;
-        case VK_COMPONENT_TYPE_SINT8_PACKED_NV:
-            dump_enum<Format>(settings, "VK_COMPONENT_TYPE_SINT8_PACKED_NV", static_cast<uint32_t>(object));
-            break;
-        case VK_COMPONENT_TYPE_UINT8_PACKED_NV:
-            dump_enum<Format>(settings, "VK_COMPONENT_TYPE_UINT8_PACKED_NV", static_cast<uint32_t>(object));
-            break;
         case VK_COMPONENT_TYPE_FLOAT8_E4M3_EXT:
             dump_enum<Format>(settings, "VK_COMPONENT_TYPE_FLOAT8_E4M3_EXT", static_cast<uint32_t>(object));
             break;
@@ -8720,6 +8721,12 @@ void dump_VkComponentTypeKHR(const VkComponentTypeKHR object, const ApiDumpSetti
             break;
         case VK_COMPONENT_TYPE_MXINT8_EXT:
             dump_enum<Format>(settings, "VK_COMPONENT_TYPE_MXINT8_EXT", static_cast<uint32_t>(object));
+            break;
+        case VK_COMPONENT_TYPE_SINT8_PACKED_EXT:
+            dump_enum<Format>(settings, "VK_COMPONENT_TYPE_SINT8_PACKED_EXT", static_cast<uint32_t>(object));
+            break;
+        case VK_COMPONENT_TYPE_UINT8_PACKED_EXT:
+            dump_enum<Format>(settings, "VK_COMPONENT_TYPE_UINT8_PACKED_EXT", static_cast<uint32_t>(object));
             break;
         default:
             dump_enum_with_value<Format>(settings, "UNKNOWN", static_cast<uint32_t>(object));
@@ -10492,20 +10499,20 @@ void dump_VkRayTracingInvocationReorderModeEXT(const VkRayTracingInvocationReord
     dump_end<Format>(settings, OutputConstruct::value, indents);
 }
 template <ApiDumpFormat Format>
-void dump_VkCooperativeVectorMatrixLayoutNV(const VkCooperativeVectorMatrixLayoutNV object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+void dump_VkCooperativeVectorMatrixLayoutEXT(const VkCooperativeVectorMatrixLayoutEXT object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
     dump_start<Format>(settings, OutputConstruct::value, type_name, var_name, indents, address);
     switch ((int64_t)object) {
-        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_NV:
-            dump_enum<Format>(settings, "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_NV", static_cast<uint32_t>(object));
+        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_EXT:
+            dump_enum<Format>(settings, "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_EXT", static_cast<uint32_t>(object));
             break;
-        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_NV:
-            dump_enum<Format>(settings, "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_NV", static_cast<uint32_t>(object));
+        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_EXT:
+            dump_enum<Format>(settings, "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_EXT", static_cast<uint32_t>(object));
             break;
-        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_NV:
-            dump_enum<Format>(settings, "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_NV", static_cast<uint32_t>(object));
+        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_EXT:
+            dump_enum<Format>(settings, "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_INFERENCING_OPTIMAL_EXT", static_cast<uint32_t>(object));
             break;
-        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_NV:
-            dump_enum<Format>(settings, "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_NV", static_cast<uint32_t>(object));
+        case VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_EXT:
+            dump_enum<Format>(settings, "VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_TRAINING_OPTIMAL_EXT", static_cast<uint32_t>(object));
             break;
         default:
             dump_enum_with_value<Format>(settings, "UNKNOWN", static_cast<uint32_t>(object));
@@ -13480,6 +13487,10 @@ void dump_VkExternalSemaphoreHandleTypeFlagBits(const VkExternalSemaphoreHandleT
         settings.stream() << (is_first ? " (" : " | ") << "VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_ZIRCON_EVENT_BIT_FUCHSIA";
         is_first = false;
     }
+    if (object & VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_DRM_SYNCOBJ_BIT_EXT) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_DRM_SYNCOBJ_BIT_EXT";
+        is_first = false;
+    }
 
     if (!is_first)
         settings.stream() << ")";
@@ -13827,10 +13838,6 @@ void dump_VkPipelineStageFlagBits2(const VkPipelineStageFlagBits2 object, const 
         settings.stream() << (is_first ? " (" : " | ") << "VK_PIPELINE_STAGE_2_OPTICAL_FLOW_BIT_NV";
         is_first = false;
     }
-    if (object & VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV) {
-        settings.stream() << (is_first ? " (" : " | ") << "VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_NV";
-        is_first = false;
-    }
     if (object & VK_PIPELINE_STAGE_2_DATA_GRAPH_BIT_ARM) {
         settings.stream() << (is_first ? " (" : " | ") << "VK_PIPELINE_STAGE_2_DATA_GRAPH_BIT_ARM";
         is_first = false;
@@ -13841,6 +13848,10 @@ void dump_VkPipelineStageFlagBits2(const VkPipelineStageFlagBits2 object, const 
     }
     if (object & VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT) {
         settings.stream() << (is_first ? " (" : " | ") << "VK_PIPELINE_STAGE_2_MEMORY_DECOMPRESSION_BIT_EXT";
+        is_first = false;
+    }
+    if (object & VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_EXT) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_PIPELINE_STAGE_2_CONVERT_COOPERATIVE_VECTOR_MATRIX_BIT_EXT";
         is_first = false;
     }
 
@@ -30095,62 +30106,6 @@ void dump_VkPhysicalDeviceShaderBfloat16FeaturesKHR(const VkPhysicalDeviceShader
     }
     dump_end<Format>(settings, OutputConstruct::api_struct, indents);
 }
-#if defined(VK_ENABLE_BETA_EXTENSIONS)
-template <ApiDumpFormat Format>
-void dump_VkPhysicalDevicePortabilitySubsetFeaturesKHR(const VkPhysicalDevicePortabilitySubsetFeaturesKHR& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
-    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
-    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.constantAlphaColorBlendFactors, settings, "VkBool32", "constantAlphaColorBlendFactors", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.events, settings, "VkBool32", "events", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.imageViewFormatReinterpretation, settings, "VkBool32", "imageViewFormatReinterpretation", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.imageViewFormatSwizzle, settings, "VkBool32", "imageViewFormatSwizzle", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.imageView2DOn3DImage, settings, "VkBool32", "imageView2DOn3DImage", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.multisampleArrayImage, settings, "VkBool32", "multisampleArrayImage", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.mutableComparisonSamplers, settings, "VkBool32", "mutableComparisonSamplers", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.pointPolygons, settings, "VkBool32", "pointPolygons", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.samplerMipLodBias, settings, "VkBool32", "samplerMipLodBias", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.separateStencilMaskRef, settings, "VkBool32", "separateStencilMaskRef", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.shaderSampleRateInterpolationFunctions, settings, "VkBool32", "shaderSampleRateInterpolationFunctions", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.tessellationIsolines, settings, "VkBool32", "tessellationIsolines", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.tessellationPointMode, settings, "VkBool32", "tessellationPointMode", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.triangleFans, settings, "VkBool32", "triangleFans", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, VkBool32>(object.vertexAttributeAccessBeyondStride, settings, "VkBool32", "vertexAttributeAccessBeyondStride", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    if constexpr (Format == ApiDumpFormat::Text) {
-        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
-    }
-    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
-}
-template <ApiDumpFormat Format>
-void dump_VkPhysicalDevicePortabilitySubsetPropertiesKHR(const VkPhysicalDevicePortabilitySubsetPropertiesKHR& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
-    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
-    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    dump_separate_members<Format>(settings);
-    dump_type<Format, uint32_t>(object.minVertexInputBindingStrideAlignment, settings, "uint32_t", "minVertexInputBindingStrideAlignment", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
-    if constexpr (Format == ApiDumpFormat::Text) {
-        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
-    }
-    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
-}
-#endif  // VK_ENABLE_BETA_EXTENSIONS
 template <ApiDumpFormat Format>
 void dump_VkPhysicalDeviceShaderClockFeaturesKHR(const VkPhysicalDeviceShaderClockFeaturesKHR& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
     dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
@@ -42357,7 +42312,7 @@ void dump_VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV(const VkPhysical
     dump_end<Format>(settings, OutputConstruct::api_struct, indents);
 }
 template <ApiDumpFormat Format>
-void dump_VkPhysicalDeviceCooperativeVectorPropertiesNV(const VkPhysicalDeviceCooperativeVectorPropertiesNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+void dump_VkPhysicalDeviceCooperativeVectorPropertiesEXT(const VkPhysicalDeviceCooperativeVectorPropertiesEXT& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
     dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
     dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
     dump_separate_members<Format>(settings);
@@ -42391,7 +42346,7 @@ void dump_VkPhysicalDeviceCooperativeVectorFeaturesNV(const VkPhysicalDeviceCoop
     dump_end<Format>(settings, OutputConstruct::api_struct, indents);
 }
 template <ApiDumpFormat Format>
-void dump_VkCooperativeVectorPropertiesNV(const VkCooperativeVectorPropertiesNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+void dump_VkCooperativeVectorPropertiesEXT(const VkCooperativeVectorPropertiesEXT& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
     dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
     dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
     dump_separate_members<Format>(settings);
@@ -42414,7 +42369,7 @@ void dump_VkCooperativeVectorPropertiesNV(const VkCooperativeVectorPropertiesNV&
     dump_end<Format>(settings, OutputConstruct::api_struct, indents);
 }
 template <ApiDumpFormat Format>
-void dump_VkConvertCooperativeVectorMatrixInfoNV(const VkConvertCooperativeVectorMatrixInfoNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+void dump_VkConvertCooperativeVectorMatrixInfoEXT(const VkConvertCooperativeVectorMatrixInfoEXT& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
     dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
     dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
     dump_separate_members<Format>(settings);
@@ -42436,11 +42391,11 @@ void dump_VkConvertCooperativeVectorMatrixInfoNV(const VkConvertCooperativeVecto
     dump_separate_members<Format>(settings);
     dump_type<Format, uint32_t>(object.numColumns, settings, "uint32_t", "numColumns", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
     dump_separate_members<Format>(settings);
-    dump_VkCooperativeVectorMatrixLayoutNV<Format>(object.srcLayout, settings, "VkCooperativeVectorMatrixLayoutNV", "srcLayout", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_VkCooperativeVectorMatrixLayoutEXT<Format>(object.srcLayout, settings, "VkCooperativeVectorMatrixLayoutEXT", "srcLayout", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
     dump_separate_members<Format>(settings);
     dump_type<Format, size_t>(object.srcStride, settings, "size_t", "srcStride", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
     dump_separate_members<Format>(settings);
-    dump_VkCooperativeVectorMatrixLayoutNV<Format>(object.dstLayout, settings, "VkCooperativeVectorMatrixLayoutNV", "dstLayout", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_VkCooperativeVectorMatrixLayoutEXT<Format>(object.dstLayout, settings, "VkCooperativeVectorMatrixLayoutEXT", "dstLayout", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
     dump_separate_members<Format>(settings);
     dump_type<Format, size_t>(object.dstStride, settings, "size_t", "dstStride", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
     if constexpr (Format == ApiDumpFormat::Text) {
@@ -45678,6 +45633,19 @@ void dump_VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM(const VkDataGr
     dump_end<Format>(settings, OutputConstruct::api_struct, indents);
 }
 template <ApiDumpFormat Format>
+void dump_VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT(const VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, VkBool32>(object.externalSemaphoreDrmSyncobj, settings, "VkBool32", "externalSemaphoreDrmSyncobj", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
 void dump_VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT(const VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
     dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
     dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
@@ -45737,6 +45705,36 @@ void dump_VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV(const VkPhysic
     dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
     dump_separate_members<Format>(settings);
     dump_type<Format, VkBool32>(object.cooperativeMatrixDecodeVector, settings, "VkBool32", "cooperativeMatrixDecodeVector", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkPhysicalDeviceCooperativeVectorFeaturesEXT(const VkPhysicalDeviceCooperativeVectorFeaturesEXT& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, VkBool32>(object.cooperativeVector, settings, "VkBool32", "cooperativeVector", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, VkBool32>(object.cooperativeVectorTraining, settings, "VkBool32", "cooperativeVectorTraining", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, VkBool32>(object.cooperativeVectorRobustBufferAccess, settings, "VkBool32", "cooperativeVectorRobustBufferAccess", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT(const VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, VkBool32>(object.shaderEarlyAndLateFragmentTests, settings, "VkBool32", "shaderEarlyAndLateFragmentTests", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
     if constexpr (Format == ApiDumpFormat::Text) {
         dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
     }
@@ -45806,6 +45804,36 @@ void dump_VkBufferDeviceAddressAlignmentAllocateInfoVALVE(const VkBufferDeviceAd
     dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
     dump_separate_members<Format>(settings);
     dump_type<Format, uint32_t>(object.alignment, settings, "uint32_t", "alignment", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV(const VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, VkBool32>(object.ycbcrImageMipmaps, settings, "VkBool32", "ycbcrImageMipmaps", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkYcbcrImageMipmapsImageFormatPropertiesNV(const VkYcbcrImageMipmapsImageFormatPropertiesNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, VkBool32>(object.multiLevelViews, settings, "VkBool32", "multiLevelViews", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, VkBool32>(object.multiLevelYcbcrConversion, settings, "VkBool32", "multiLevelYcbcrConversion", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, VkBool32>(object.preciseLevelDimensions, settings, "VkBool32", "preciseLevelDimensions", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
     if constexpr (Format == ApiDumpFormat::Text) {
         dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
     }
@@ -47902,16 +47930,6 @@ void dump_pNext_struct_name(const void* object, const ApiDumpSettings& settings,
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_BFLOAT16_FEATURES_KHR:
             dump_string<Format>(settings, "VkPhysicalDeviceShaderBfloat16FeaturesKHR");
             break;
-#if defined(VK_ENABLE_BETA_EXTENSIONS)
-
-        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR:
-            dump_string<Format>(settings, "VkPhysicalDevicePortabilitySubsetFeaturesKHR");
-            break;
-
-        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR:
-            dump_string<Format>(settings, "VkPhysicalDevicePortabilitySubsetPropertiesKHR");
-            break;
-#endif  // VK_ENABLE_BETA_EXTENSIONS
 
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CLOCK_FEATURES_KHR:
             dump_string<Format>(settings, "VkPhysicalDeviceShaderClockFeaturesKHR");
@@ -50645,20 +50663,20 @@ void dump_pNext_struct_name(const void* object, const ApiDumpSettings& settings,
             dump_string<Format>(settings, "VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV");
             break;
 
-        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV:
-            dump_string<Format>(settings, "VkPhysicalDeviceCooperativeVectorPropertiesNV");
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT:
+            dump_string<Format>(settings, "VkPhysicalDeviceCooperativeVectorPropertiesEXT");
             break;
 
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_NV:
             dump_string<Format>(settings, "VkPhysicalDeviceCooperativeVectorFeaturesNV");
             break;
 
-        case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV:
-            dump_string<Format>(settings, "VkCooperativeVectorPropertiesNV");
+        case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT:
+            dump_string<Format>(settings, "VkCooperativeVectorPropertiesEXT");
             break;
 
-        case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV:
-            dump_string<Format>(settings, "VkConvertCooperativeVectorMatrixInfoNV");
+        case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT:
+            dump_string<Format>(settings, "VkConvertCooperativeVectorMatrixInfoEXT");
             break;
 
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_SPARSE_ADDRESS_SPACE_FEATURES_NV:
@@ -51395,6 +51413,10 @@ void dump_pNext_struct_name(const void* object, const ApiDumpSettings& settings,
             dump_string<Format>(settings, "VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM");
             break;
 
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT:
+            dump_string<Format>(settings, "VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT");
+            break;
+
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT:
             dump_string<Format>(settings, "VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT");
             break;
@@ -51415,6 +51437,14 @@ void dump_pNext_struct_name(const void* object, const ApiDumpSettings& settings,
             dump_string<Format>(settings, "VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV");
             break;
 
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT:
+            dump_string<Format>(settings, "VkPhysicalDeviceCooperativeVectorFeaturesEXT");
+            break;
+
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT:
+            dump_string<Format>(settings, "VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT");
+            break;
+
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIVATE_DATA_BASE_HANDLE_FEATURES_NV:
             dump_string<Format>(settings, "VkPhysicalDevicePrivateDataBaseHandleFeaturesNV");
             break;
@@ -51433,6 +51463,14 @@ void dump_pNext_struct_name(const void* object, const ApiDumpSettings& settings,
 
         case VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE:
             dump_string<Format>(settings, "VkBufferDeviceAddressAlignmentAllocateInfoVALVE");
+            break;
+
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV:
+            dump_string<Format>(settings, "VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV");
+            break;
+
+        case VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV:
+            dump_string<Format>(settings, "VkYcbcrImageMipmapsImageFormatPropertiesNV");
             break;
 
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE:
@@ -53052,16 +53090,6 @@ void dump_pNext_trampoline(const void* object, const ApiDumpSettings& settings, 
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_BFLOAT16_FEATURES_KHR:
             dump_VkPhysicalDeviceShaderBfloat16FeaturesKHR<Format>(*reinterpret_cast<const VkPhysicalDeviceShaderBfloat16FeaturesKHR*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceShaderBfloat16FeaturesKHR*" : "VkPhysicalDeviceShaderBfloat16FeaturesKHR"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceShaderBfloat16FeaturesKHR*>(object));
             break;
-#if defined(VK_ENABLE_BETA_EXTENSIONS)
-
-        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR:
-            dump_VkPhysicalDevicePortabilitySubsetFeaturesKHR<Format>(*reinterpret_cast<const VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDevicePortabilitySubsetFeaturesKHR*" : "VkPhysicalDevicePortabilitySubsetFeaturesKHR"), "pNext", indents, reinterpret_cast<const VkPhysicalDevicePortabilitySubsetFeaturesKHR*>(object));
-            break;
-
-        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_PROPERTIES_KHR:
-            dump_VkPhysicalDevicePortabilitySubsetPropertiesKHR<Format>(*reinterpret_cast<const VkPhysicalDevicePortabilitySubsetPropertiesKHR*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDevicePortabilitySubsetPropertiesKHR*" : "VkPhysicalDevicePortabilitySubsetPropertiesKHR"), "pNext", indents, reinterpret_cast<const VkPhysicalDevicePortabilitySubsetPropertiesKHR*>(object));
-            break;
-#endif  // VK_ENABLE_BETA_EXTENSIONS
 
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CLOCK_FEATURES_KHR:
             dump_VkPhysicalDeviceShaderClockFeaturesKHR<Format>(*reinterpret_cast<const VkPhysicalDeviceShaderClockFeaturesKHR*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceShaderClockFeaturesKHR*" : "VkPhysicalDeviceShaderClockFeaturesKHR"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceShaderClockFeaturesKHR*>(object));
@@ -55795,20 +55823,20 @@ void dump_pNext_trampoline(const void* object, const ApiDumpSettings& settings, 
             dump_VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV<Format>(*reinterpret_cast<const VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV*" : "VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV*>(object));
             break;
 
-        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_NV:
-            dump_VkPhysicalDeviceCooperativeVectorPropertiesNV<Format>(*reinterpret_cast<const VkPhysicalDeviceCooperativeVectorPropertiesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceCooperativeVectorPropertiesNV*" : "VkPhysicalDeviceCooperativeVectorPropertiesNV"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceCooperativeVectorPropertiesNV*>(object));
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_PROPERTIES_EXT:
+            dump_VkPhysicalDeviceCooperativeVectorPropertiesEXT<Format>(*reinterpret_cast<const VkPhysicalDeviceCooperativeVectorPropertiesEXT*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceCooperativeVectorPropertiesEXT*" : "VkPhysicalDeviceCooperativeVectorPropertiesEXT"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceCooperativeVectorPropertiesEXT*>(object));
             break;
 
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_NV:
             dump_VkPhysicalDeviceCooperativeVectorFeaturesNV<Format>(*reinterpret_cast<const VkPhysicalDeviceCooperativeVectorFeaturesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceCooperativeVectorFeaturesNV*" : "VkPhysicalDeviceCooperativeVectorFeaturesNV"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceCooperativeVectorFeaturesNV*>(object));
             break;
 
-        case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_NV:
-            dump_VkCooperativeVectorPropertiesNV<Format>(*reinterpret_cast<const VkCooperativeVectorPropertiesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkCooperativeVectorPropertiesNV*" : "VkCooperativeVectorPropertiesNV"), "pNext", indents, reinterpret_cast<const VkCooperativeVectorPropertiesNV*>(object));
+        case VK_STRUCTURE_TYPE_COOPERATIVE_VECTOR_PROPERTIES_EXT:
+            dump_VkCooperativeVectorPropertiesEXT<Format>(*reinterpret_cast<const VkCooperativeVectorPropertiesEXT*>(object), settings, (Format == ApiDumpFormat::Json ? "VkCooperativeVectorPropertiesEXT*" : "VkCooperativeVectorPropertiesEXT"), "pNext", indents, reinterpret_cast<const VkCooperativeVectorPropertiesEXT*>(object));
             break;
 
-        case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_NV:
-            dump_VkConvertCooperativeVectorMatrixInfoNV<Format>(*reinterpret_cast<const VkConvertCooperativeVectorMatrixInfoNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkConvertCooperativeVectorMatrixInfoNV*" : "VkConvertCooperativeVectorMatrixInfoNV"), "pNext", indents, reinterpret_cast<const VkConvertCooperativeVectorMatrixInfoNV*>(object));
+        case VK_STRUCTURE_TYPE_CONVERT_COOPERATIVE_VECTOR_MATRIX_INFO_EXT:
+            dump_VkConvertCooperativeVectorMatrixInfoEXT<Format>(*reinterpret_cast<const VkConvertCooperativeVectorMatrixInfoEXT*>(object), settings, (Format == ApiDumpFormat::Json ? "VkConvertCooperativeVectorMatrixInfoEXT*" : "VkConvertCooperativeVectorMatrixInfoEXT"), "pNext", indents, reinterpret_cast<const VkConvertCooperativeVectorMatrixInfoEXT*>(object));
             break;
 
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_SPARSE_ADDRESS_SPACE_FEATURES_NV:
@@ -56545,6 +56573,10 @@ void dump_pNext_trampoline(const void* object, const ApiDumpSettings& settings, 
             dump_VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM<Format>(*reinterpret_cast<const VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM*>(object), settings, (Format == ApiDumpFormat::Json ? "VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM*" : "VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM"), "pNext", indents, reinterpret_cast<const VkDataGraphPipelineSessionNeuralStatisticsCreateInfoARM*>(object));
             break;
 
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_SEMAPHORE_DRM_SYNCOBJ_FEATURES_EXT:
+            dump_VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT<Format>(*reinterpret_cast<const VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT*" : "VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT*>(object));
+            break;
+
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIMITIVE_RESTART_INDEX_FEATURES_EXT:
             dump_VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT<Format>(*reinterpret_cast<const VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT*" : "VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT"), "pNext", indents, reinterpret_cast<const VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT*>(object));
             break;
@@ -56565,6 +56597,14 @@ void dump_pNext_trampoline(const void* object, const ApiDumpSettings& settings, 
             dump_VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV<Format>(*reinterpret_cast<const VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV*" : "VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV*>(object));
             break;
 
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_EXT:
+            dump_VkPhysicalDeviceCooperativeVectorFeaturesEXT<Format>(*reinterpret_cast<const VkPhysicalDeviceCooperativeVectorFeaturesEXT*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceCooperativeVectorFeaturesEXT*" : "VkPhysicalDeviceCooperativeVectorFeaturesEXT"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceCooperativeVectorFeaturesEXT*>(object));
+            break;
+
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_FEATURES_EXT:
+            dump_VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT<Format>(*reinterpret_cast<const VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT*" : "VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT*>(object));
+            break;
+
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRIVATE_DATA_BASE_HANDLE_FEATURES_NV:
             dump_VkPhysicalDevicePrivateDataBaseHandleFeaturesNV<Format>(*reinterpret_cast<const VkPhysicalDevicePrivateDataBaseHandleFeaturesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDevicePrivateDataBaseHandleFeaturesNV*" : "VkPhysicalDevicePrivateDataBaseHandleFeaturesNV"), "pNext", indents, reinterpret_cast<const VkPhysicalDevicePrivateDataBaseHandleFeaturesNV*>(object));
             break;
@@ -56583,6 +56623,14 @@ void dump_pNext_trampoline(const void* object, const ApiDumpSettings& settings, 
 
         case VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE:
             dump_VkBufferDeviceAddressAlignmentAllocateInfoVALVE<Format>(*reinterpret_cast<const VkBufferDeviceAddressAlignmentAllocateInfoVALVE*>(object), settings, (Format == ApiDumpFormat::Json ? "VkBufferDeviceAddressAlignmentAllocateInfoVALVE*" : "VkBufferDeviceAddressAlignmentAllocateInfoVALVE"), "pNext", indents, reinterpret_cast<const VkBufferDeviceAddressAlignmentAllocateInfoVALVE*>(object));
+            break;
+
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV:
+            dump_VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV<Format>(*reinterpret_cast<const VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV*" : "VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV*>(object));
+            break;
+
+        case VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV:
+            dump_VkYcbcrImageMipmapsImageFormatPropertiesNV<Format>(*reinterpret_cast<const VkYcbcrImageMipmapsImageFormatPropertiesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkYcbcrImageMipmapsImageFormatPropertiesNV*" : "VkYcbcrImageMipmapsImageFormatPropertiesNV"), "pNext", indents, reinterpret_cast<const VkYcbcrImageMipmapsImageFormatPropertiesNV*>(object));
             break;
 
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE:
@@ -68523,7 +68571,7 @@ void dump_params_vkGetDynamicRenderingTilePropertiesQCOM(ApiDumpInstance& dump_i
 }
 
 template <ApiDumpFormat Format>
-void dump_params_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(ApiDumpInstance& dump_inst, VkPhysicalDevice physicalDevice, uint32_t* pPropertyCount, VkCooperativeVectorPropertiesNV* pProperties) {
+void dump_params_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(ApiDumpInstance& dump_inst, VkPhysicalDevice physicalDevice, uint32_t* pPropertyCount, VkCooperativeVectorPropertiesEXT* pProperties) {
     const ApiDumpSettings& settings(dump_inst.settings());
     if (settings.showParams()) {
         dump_pre_params_formatting<Format>(settings);
@@ -68531,27 +68579,55 @@ void dump_params_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(ApiDumpInstanc
         dump_separate_members<Format>(settings);
         dump_pointer<Format>(pPropertyCount, settings, "uint32_t*", "pPropertyCount", (Format == ApiDumpFormat::Json ? 4 : 1), dump_type<Format, uint32_t>);
         dump_separate_members<Format>(settings);
-        dump_pointer_array<Format>(pProperties, *pPropertyCount, settings, "VkCooperativeVectorPropertiesNV*", "pProperties", "VkCooperativeVectorPropertiesNV", (Format == ApiDumpFormat::Json ? 4 : 1), dump_VkCooperativeVectorPropertiesNV<Format>);
+        dump_pointer_array<Format>(pProperties, *pPropertyCount, settings, "VkCooperativeVectorPropertiesEXT*", "pProperties", "VkCooperativeVectorPropertiesEXT", (Format == ApiDumpFormat::Json ? 4 : 1), dump_VkCooperativeVectorPropertiesEXT<Format>);
         dump_post_params_formatting<Format>(settings);
         flush(settings);
     }
 }
 
 template <ApiDumpFormat Format>
-void dump_params_vkConvertCooperativeVectorMatrixNV(ApiDumpInstance& dump_inst, VkDevice device, const VkConvertCooperativeVectorMatrixInfoNV* pInfo) {
+void dump_params_vkGetPhysicalDeviceCooperativeVectorPropertiesNV(ApiDumpInstance& dump_inst, VkPhysicalDevice physicalDevice, uint32_t* pPropertyCount, VkCooperativeVectorPropertiesEXT* pProperties) {
+    const ApiDumpSettings& settings(dump_inst.settings());
+    if (settings.showParams()) {
+        dump_pre_params_formatting<Format>(settings);
+        dump_VkPhysicalDevice<Format>(physicalDevice, settings, "VkPhysicalDevice", "physicalDevice", (Format == ApiDumpFormat::Json ? 4 : 1));
+        dump_separate_members<Format>(settings);
+        dump_pointer<Format>(pPropertyCount, settings, "uint32_t*", "pPropertyCount", (Format == ApiDumpFormat::Json ? 4 : 1), dump_type<Format, uint32_t>);
+        dump_separate_members<Format>(settings);
+        dump_pointer_array<Format>(pProperties, *pPropertyCount, settings, "VkCooperativeVectorPropertiesEXT*", "pProperties", "VkCooperativeVectorPropertiesEXT", (Format == ApiDumpFormat::Json ? 4 : 1), dump_VkCooperativeVectorPropertiesEXT<Format>);
+        dump_post_params_formatting<Format>(settings);
+        flush(settings);
+    }
+}
+
+template <ApiDumpFormat Format>
+void dump_params_vkConvertCooperativeVectorMatrixEXT(ApiDumpInstance& dump_inst, VkDevice device, const VkConvertCooperativeVectorMatrixInfoEXT* pInfo) {
     const ApiDumpSettings& settings(dump_inst.settings());
     if (settings.showParams()) {
         dump_pre_params_formatting<Format>(settings);
         dump_VkDevice<Format>(device, settings, "VkDevice", "device", (Format == ApiDumpFormat::Json ? 4 : 1));
         dump_separate_members<Format>(settings);
-        dump_pointer<Format>(pInfo, settings, "const VkConvertCooperativeVectorMatrixInfoNV*", "pInfo", (Format == ApiDumpFormat::Json ? 4 : 1), dump_VkConvertCooperativeVectorMatrixInfoNV<Format>);
+        dump_pointer<Format>(pInfo, settings, "const VkConvertCooperativeVectorMatrixInfoEXT*", "pInfo", (Format == ApiDumpFormat::Json ? 4 : 1), dump_VkConvertCooperativeVectorMatrixInfoEXT<Format>);
         dump_post_params_formatting<Format>(settings);
         flush(settings);
     }
 }
 
 template <ApiDumpFormat Format>
-void dump_params_vkCmdConvertCooperativeVectorMatrixNV(ApiDumpInstance& dump_inst, VkCommandBuffer commandBuffer, uint32_t infoCount, const VkConvertCooperativeVectorMatrixInfoNV* pInfos) {
+void dump_params_vkConvertCooperativeVectorMatrixNV(ApiDumpInstance& dump_inst, VkDevice device, const VkConvertCooperativeVectorMatrixInfoEXT* pInfo) {
+    const ApiDumpSettings& settings(dump_inst.settings());
+    if (settings.showParams()) {
+        dump_pre_params_formatting<Format>(settings);
+        dump_VkDevice<Format>(device, settings, "VkDevice", "device", (Format == ApiDumpFormat::Json ? 4 : 1));
+        dump_separate_members<Format>(settings);
+        dump_pointer<Format>(pInfo, settings, "const VkConvertCooperativeVectorMatrixInfoEXT*", "pInfo", (Format == ApiDumpFormat::Json ? 4 : 1), dump_VkConvertCooperativeVectorMatrixInfoEXT<Format>);
+        dump_post_params_formatting<Format>(settings);
+        flush(settings);
+    }
+}
+
+template <ApiDumpFormat Format>
+void dump_params_vkCmdConvertCooperativeVectorMatrixEXT(ApiDumpInstance& dump_inst, VkCommandBuffer commandBuffer, uint32_t infoCount, const VkConvertCooperativeVectorMatrixInfoEXT* pInfos) {
     const ApiDumpSettings& settings(dump_inst.settings());
     if (settings.showParams()) {
         dump_pre_params_formatting<Format>(settings);
@@ -68559,7 +68635,22 @@ void dump_params_vkCmdConvertCooperativeVectorMatrixNV(ApiDumpInstance& dump_ins
         dump_separate_members<Format>(settings);
         dump_type<Format, uint32_t>(infoCount, settings, "uint32_t", "infoCount", (Format == ApiDumpFormat::Json ? 4 : 1));
         dump_separate_members<Format>(settings);
-        dump_pointer_array<Format>(pInfos, infoCount, settings, "const VkConvertCooperativeVectorMatrixInfoNV*", "pInfos", "const VkConvertCooperativeVectorMatrixInfoNV", (Format == ApiDumpFormat::Json ? 4 : 1), dump_VkConvertCooperativeVectorMatrixInfoNV<Format>);
+        dump_pointer_array<Format>(pInfos, infoCount, settings, "const VkConvertCooperativeVectorMatrixInfoEXT*", "pInfos", "const VkConvertCooperativeVectorMatrixInfoEXT", (Format == ApiDumpFormat::Json ? 4 : 1), dump_VkConvertCooperativeVectorMatrixInfoEXT<Format>);
+        dump_post_params_formatting<Format>(settings);
+        flush(settings);
+    }
+}
+
+template <ApiDumpFormat Format>
+void dump_params_vkCmdConvertCooperativeVectorMatrixNV(ApiDumpInstance& dump_inst, VkCommandBuffer commandBuffer, uint32_t infoCount, const VkConvertCooperativeVectorMatrixInfoEXT* pInfos) {
+    const ApiDumpSettings& settings(dump_inst.settings());
+    if (settings.showParams()) {
+        dump_pre_params_formatting<Format>(settings);
+        dump_VkCommandBuffer<Format>(commandBuffer, settings, "VkCommandBuffer", "commandBuffer", (Format == ApiDumpFormat::Json ? 4 : 1));
+        dump_separate_members<Format>(settings);
+        dump_type<Format, uint32_t>(infoCount, settings, "uint32_t", "infoCount", (Format == ApiDumpFormat::Json ? 4 : 1));
+        dump_separate_members<Format>(settings);
+        dump_pointer_array<Format>(pInfos, infoCount, settings, "const VkConvertCooperativeVectorMatrixInfoEXT*", "pInfos", "const VkConvertCooperativeVectorMatrixInfoEXT", (Format == ApiDumpFormat::Json ? 4 : 1), dump_VkConvertCooperativeVectorMatrixInfoEXT<Format>);
         dump_post_params_formatting<Format>(settings);
         flush(settings);
     }
