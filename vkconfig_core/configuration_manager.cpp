@@ -26,12 +26,12 @@ ConfigurationManager::ConfigurationManager() {}
 
 ConfigurationManager::~ConfigurationManager() {}
 
-bool ConfigurationManager::Load(const QJsonObject &json_root_object, ConfiguratorMode configurator_mode) {
+bool ConfigurationManager::Load(const QJsonObject& json_root_object, ConfiguratorMode configurator_mode) {
     (void)configurator_mode;
 
     // configurations json object
     if (json_root_object.value("configurations") != QJsonValue::Undefined) {
-        const QJsonObject &json_configurations_object = json_root_object.value("configurations").toObject();
+        const QJsonObject& json_configurations_object = json_root_object.value("configurations").toObject();
 
         if (json_configurations_object.value("last_path_export_settings") != QJsonValue::Undefined) {
             this->last_path_export_settings =
@@ -39,21 +39,20 @@ bool ConfigurationManager::Load(const QJsonObject &json_root_object, Configurato
         }
         if (json_configurations_object.value("last_path_export_config") != QJsonValue::Undefined) {
             this->last_path_export_config = json_configurations_object.value("last_path_export_config").toString().toStdString();
+        } else if (json_configurations_object.value("last_path_export") != QJsonValue::Undefined) {
+            // Key used to save the export path by previous versions
+            this->last_path_export_config = json_configurations_object.value("last_path_export").toString().toStdString();
         }
         if (json_configurations_object.value("last_path_import") != QJsonValue::Undefined) {
             this->last_path_import_config = json_configurations_object.value("last_path_import").toString().toStdString();
         }
-        if (json_configurations_object.value("last_path_export_settings") != QJsonValue::Undefined) {
-            this->last_path_export_settings =
-                json_configurations_object.value("last_path_export_settings").toString().toStdString();
-        }
 
         if (json_configurations_object.value("removed") != QJsonValue::Undefined) {
-            const QJsonObject &json_removed_builtin_object = json_configurations_object.value("removed").toObject();
-            const QStringList &json_removed_builtin_keys = json_removed_builtin_object.keys();
+            const QJsonObject& json_removed_builtin_object = json_configurations_object.value("removed").toObject();
+            const QStringList& json_removed_builtin_keys = json_removed_builtin_object.keys();
 
             for (int i = 0, n = json_removed_builtin_keys.length(); i < n; ++i) {
-                const std::string &key = json_removed_builtin_keys[i].toStdString();
+                const std::string& key = json_removed_builtin_keys[i].toStdString();
                 const int version = json_removed_builtin_object.value(key.c_str()).toInt();
                 this->removed_built_in_configuration.insert(std::make_pair(key, version));
             }
@@ -63,7 +62,7 @@ bool ConfigurationManager::Load(const QJsonObject &json_root_object, Configurato
     return true;
 }
 
-bool ConfigurationManager::Save(QJsonObject &json_root_object) const {
+bool ConfigurationManager::Save(QJsonObject& json_root_object) const {
     this->SaveAllConfigurations();
 
     QJsonObject json_removed_builtin_configurations_object;
@@ -73,7 +72,7 @@ bool ConfigurationManager::Save(QJsonObject &json_root_object) const {
     }
 
     QJsonObject json_configurations_object;
-    json_configurations_object.insert("last_path_export", this->last_path_export_config.RelativePath().c_str());
+    json_configurations_object.insert("last_path_export_config", this->last_path_export_config.RelativePath().c_str());
     json_configurations_object.insert("last_path_import", this->last_path_import_config.RelativePath().c_str());
     json_configurations_object.insert("last_path_export_settings", this->last_path_export_settings.RelativePath().c_str());
     json_configurations_object.insert("removed", json_removed_builtin_configurations_object);
@@ -94,7 +93,7 @@ bool ConfigurationManager::Empty() const { return this->available_configurations
 
 std::size_t ConfigurationManager::Size() const { return this->available_configurations.size(); }
 
-void ConfigurationManager::LoadAllConfigurations(const LayerManager &layers, ConfiguratorMode mode) {
+void ConfigurationManager::LoadAllConfigurations(const LayerManager& layers, ConfiguratorMode mode) {
     this->available_configurations.clear();
 
     if (RequireLoading(mode)) {
@@ -107,12 +106,12 @@ void ConfigurationManager::LoadAllConfigurations(const LayerManager &layers, Con
     this->SortConfigurations();
 }
 
-void ConfigurationManager::LoadDefaultConfigurations(const LayerManager &layers) {
+void ConfigurationManager::LoadDefaultConfigurations(const LayerManager& layers) {
     if (this->available_configurations.empty()) {
         this->removed_built_in_configuration.clear();
     }
 
-    const std::vector<Path> &configuration_files = CollectFilePaths(":/configurations/");
+    const std::vector<Path>& configuration_files = CollectFilePaths(":/configurations/");
 
     for (std::size_t i = 0, n = configuration_files.size(); i < n; ++i) {
         Configuration configuration;
@@ -125,7 +124,7 @@ void ConfigurationManager::LoadDefaultConfigurations(const LayerManager &layers)
 
         OrderParameter(configuration.parameters, layers);
 
-        Configuration *found_configuration = this->FindConfiguration(configuration.key);
+        Configuration* found_configuration = this->FindConfiguration(configuration.key);
         if (found_configuration == nullptr) {
             auto iter = this->removed_built_in_configuration.find(configuration.key);
             // If the removed built-in configuration is a version older than the current built-in configuration, we are it back.
@@ -142,18 +141,18 @@ void ConfigurationManager::LoadDefaultConfigurations(const LayerManager &layers)
     }
 }
 
-void ConfigurationManager::UpdateConfigurations(const LayerManager &layers) {
+void ConfigurationManager::UpdateConfigurations(const LayerManager& layers) {
     for (std::size_t i = 0, n = this->available_configurations.size(); i < n; ++i) {
-        Configuration &configuration = this->available_configurations[i];
+        Configuration& configuration = this->available_configurations[i];
 
         for (std::size_t j = 0, o = configuration.parameters.size(); j < o; ++j) {
-            Parameter &parameter = configuration.parameters[j];
+            Parameter& parameter = configuration.parameters[j];
             if (parameter.builtin == LAYER_BUILTIN_UNORDERED) {
                 continue;
             }
 
-            const Layer *current_layer = layers.FindFromManifest(parameter.manifest);
-            const Layer *latest_layer = layers.Find(parameter.key, Version::LATEST);
+            const Layer* current_layer = layers.FindFromManifest(parameter.manifest);
+            const Layer* latest_layer = layers.Find(parameter.key, Version::LATEST);
             if (latest_layer != nullptr) {
                 if (current_layer == nullptr) {
                     configuration.SwitchLayerLatest(layers, parameter.key);
@@ -171,7 +170,7 @@ void ConfigurationManager::UpdateConfigurations(const LayerManager &layers) {
 
 void ConfigurationManager::SortConfigurations() {
     struct Compare {
-        bool operator()(const Configuration &a, const Configuration &b) const {
+        bool operator()(const Configuration& a, const Configuration& b) const {
             const bool result = a.key < b.key;
             return result;
         }
@@ -180,8 +179,8 @@ void ConfigurationManager::SortConfigurations() {
     std::sort(this->available_configurations.begin(), this->available_configurations.end(), Compare());
 }
 
-void ConfigurationManager::LoadConfigurationsPath(const LayerManager &layers) {
-    const std::vector<Path> &configuration_files = ::CollectFilePaths(Path(Path::CONFIGS));
+void ConfigurationManager::LoadConfigurationsPath(const LayerManager& layers) {
+    const std::vector<Path>& configuration_files = ::CollectFilePaths(Path(Path::CONFIGS));
     for (std::size_t i = 0, n = configuration_files.size(); i < n; ++i) {
         Configuration configuration;
         const bool result = configuration.Load(configuration_files[i], layers);
@@ -204,16 +203,16 @@ void ConfigurationManager::LoadConfigurationsPath(const LayerManager &layers) {
     }
 }
 
-static Path MakeConfigurationPath(const std::string &key) { return RelativePath(Path::CONFIGS) + "/" + key + ".json"; }
+static Path MakeConfigurationPath(const std::string& key) { return RelativePath(Path::CONFIGS) + "/" + key + ".json"; }
 
 void ConfigurationManager::SaveAllConfigurations() const {
     for (std::size_t i = 0, n = available_configurations.size(); i < n; ++i) {
-        const Path &path(MakeConfigurationPath(available_configurations[i].key));
+        const Path& path(MakeConfigurationPath(available_configurations[i].key));
         available_configurations[i].Save(path);
     }
 }
 
-Configuration &ConfigurationManager::CreateConfiguration(const LayerManager &layers, const std::string &configuration_name) {
+Configuration& ConfigurationManager::CreateConfiguration(const LayerManager& layers, const std::string& configuration_name) {
     std::string configuration_key = MakeConfigurationName(available_configurations, configuration_name);
 
     Configuration new_configuration = Configuration::Create(layers, configuration_key);
@@ -224,14 +223,14 @@ Configuration &ConfigurationManager::CreateConfiguration(const LayerManager &lay
     return *this->FindConfiguration(new_configuration.key);
 }
 
-Configuration &ConfigurationManager::DuplicateConfiguration(const LayerManager &layers, const std::string &configuration_name) {
-    Configuration *source_configuration = this->FindConfiguration(configuration_name);
+Configuration& ConfigurationManager::DuplicateConfiguration(const LayerManager& layers, const std::string& configuration_name) {
+    Configuration* source_configuration = this->FindConfiguration(configuration_name);
     assert(source_configuration != nullptr);
 
     Configuration duplicated_configuration = *source_configuration;
     duplicated_configuration.key = MakeConfigurationName(available_configurations, configuration_name);
 
-    const Path &path = MakeConfigurationPath("_duplicated");
+    const Path& path = MakeConfigurationPath("_duplicated");
     duplicated_configuration.Save(path);
 
     // Reload from file to workaround the lack of SettingSet copy support
@@ -247,12 +246,12 @@ Configuration &ConfigurationManager::DuplicateConfiguration(const LayerManager &
     return *this->FindConfiguration(reloaded_configuration.key);
 }
 
-bool ConfigurationManager::HasFile(const Configuration &configuration) const {
+bool ConfigurationManager::HasFile(const Configuration& configuration) const {
     const std::string base_path = ::AbsolutePath(Path::CONFIGS);
 
     const std::string path = base_path + "/" + configuration.key + ".json";
 
-    std::FILE *file = std::fopen(path.c_str(), "r");
+    std::FILE* file = std::fopen(path.c_str(), "r");
     if (file) {
         std::fclose(file);
         return true;
@@ -262,14 +261,14 @@ bool ConfigurationManager::HasFile(const Configuration &configuration) const {
 }
 
 void ConfigurationManager::RemoveConfigurationFiles() {
-    const std::vector<Path> &configuration_files = ::CollectFilePaths(Path(Path::CONFIGS));
+    const std::vector<Path>& configuration_files = ::CollectFilePaths(Path(Path::CONFIGS));
     for (std::size_t i = 0, n = configuration_files.size(); i < n; ++i) {
         configuration_files[i].Remove();
     }
 }
 
-void ConfigurationManager::RemoveConfigurationFile(const std::string &key) {
-    const std::vector<Path> &configuration_files = ::CollectFilePaths(Path(Path::CONFIGS));
+void ConfigurationManager::RemoveConfigurationFile(const std::string& key) {
+    const std::vector<Path>& configuration_files = ::CollectFilePaths(Path(Path::CONFIGS));
     for (std::size_t j = 0, o = configuration_files.size(); j < o; ++j) {
         if (configuration_files[j].Basename() == key) {
             configuration_files[j].Remove();
@@ -277,7 +276,7 @@ void ConfigurationManager::RemoveConfigurationFile(const std::string &key) {
     }
 }
 
-void ConfigurationManager::RemoveConfiguration(const std::string &configuration_name) {
+void ConfigurationManager::RemoveConfiguration(const std::string& configuration_name) {
     assert(!configuration_name.empty());
 
     this->RemoveConfigurationFile(configuration_name.c_str());
@@ -304,7 +303,7 @@ void ConfigurationManager::RemoveConfiguration(const std::string &configuration_
     this->SortConfigurations();
 }
 
-Configuration *ConfigurationManager::FindConfiguration(const std::string &configuration_name) {
+Configuration* ConfigurationManager::FindConfiguration(const std::string& configuration_name) {
     if (configuration_name.empty()) {
         return nullptr;
     }
@@ -324,19 +323,19 @@ Configuration *ConfigurationManager::FindConfiguration(const std::string &config
     return nullptr;
 }
 
-const Configuration *ConfigurationManager::FindConfiguration(const std::string &configuration_name) const {
-    return const_cast<ConfigurationManager *>(this)->FindConfiguration(configuration_name);
+const Configuration* ConfigurationManager::FindConfiguration(const std::string& configuration_name) const {
+    return const_cast<ConfigurationManager*>(this)->FindConfiguration(configuration_name);
 }
 
-bool ConfigurationManager::IsDefaultConfiguration(const std::string &configuration_key) const {
-    const Configuration *configuration = this->FindConfiguration(configuration_key);
+bool ConfigurationManager::IsDefaultConfiguration(const std::string& configuration_key) const {
+    const Configuration* configuration = this->FindConfiguration(configuration_key);
     if (configuration == nullptr) {
         return false;
     }
     return configuration->IsDefault();
 }
 
-void ConfigurationManager::ResetDefaultConfigurations(const LayerManager &layers) {
+void ConfigurationManager::ResetDefaultConfigurations(const LayerManager& layers) {
     this->removed_built_in_configuration.clear();
 
     for (std::size_t i = 0, n = this->available_configurations.size(); i < n; ++i) {
@@ -351,17 +350,17 @@ void ConfigurationManager::ResetDefaultConfigurations(const LayerManager &layers
     this->SortConfigurations();
 }
 
-void ConfigurationManager::RenameConfiguration(const std::string &old_configuration_name,
-                                               const std::string &new_configuration_name) {
-    Configuration *configuration = this->FindConfiguration(old_configuration_name);
+void ConfigurationManager::RenameConfiguration(const std::string& old_configuration_name,
+                                               const std::string& new_configuration_name) {
+    Configuration* configuration = this->FindConfiguration(old_configuration_name);
     this->RemoveConfigurationFile(old_configuration_name);
     configuration->key = new_configuration_name;
 
     this->SortConfigurations();
 }
 
-bool ConfigurationManager::ImportConfiguration(const LayerManager &layers, const Path &full_import_path,
-                                               std::string &configuration_name) {
+bool ConfigurationManager::ImportConfiguration(const LayerManager& layers, const Path& full_import_path,
+                                               std::string& configuration_name) {
     assert(!full_import_path.Empty());
 
     this->last_path_import_config = full_import_path.AbsoluteDir();
@@ -379,8 +378,8 @@ bool ConfigurationManager::ImportConfiguration(const LayerManager &layers, const
     return true;
 }
 
-bool ConfigurationManager::ExportConfiguration(const LayerManager &layers, const Path &full_export_path,
-                                               const std::string &configuration_name) {
+bool ConfigurationManager::ExportConfiguration(const LayerManager& layers, const Path& full_export_path,
+                                               const std::string& configuration_name) {
     (void)layers;
 
     assert(!configuration_name.empty());
@@ -388,7 +387,7 @@ bool ConfigurationManager::ExportConfiguration(const LayerManager &layers, const
 
     this->last_path_export_config = full_export_path.AbsoluteDir();
 
-    Configuration *configuration = this->FindConfiguration(configuration_name);
+    Configuration* configuration = this->FindConfiguration(configuration_name);
     assert(configuration);
 
     return configuration->Save(full_export_path, true);
