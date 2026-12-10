@@ -221,8 +221,11 @@ void TabApplications::on_launch_executable_search_pressed() {
         return;
     }
 
-    configurator.executables.RenameActiveExecutable(selected_path.toStdString());
-    configurator.executables.GetActiveExecutable()->path = selected_path.toStdString();
+    // On macOS, selecting an application bundle returns a path with a trailing separator ("Foo.app/")
+    const Path executable_path(::TrimEndSeparator(selected_path.toStdString()));
+
+    configurator.executables.RenameActiveExecutable(executable_path);
+    configurator.executables.GetActiveExecutable()->path = executable_path;
 
     configurator.Override(OVERRIDE_AREA_ALL);
 
@@ -233,9 +236,10 @@ void TabApplications::on_launch_executable_append_pressed() {
     Configurator& configurator = Configurator::Get();
 
     const Path& path = configurator.executables.last_path_executable;
-    const Path& selected_path =
+    // On macOS, selecting an application bundle returns a path with a trailing separator ("Foo.app/")
+    const Path selected_path(::TrimEndSeparator(
         QFileDialog::getOpenFileName(&this->window, "Executable Path", path.AbsolutePath().c_str(), ::GetExecutableFilter())
-            .toStdString();
+            .toStdString()));
 
     if (selected_path.Empty()) {
         return;
