@@ -165,7 +165,8 @@ bool ExecutableManager::Load(const QJsonObject& json_root_object, ConfiguratorMo
     }
 
     if (json_executables_object.value("last_path_executable") != QJsonValue::Undefined) {
-        this->last_path_executable = json_executables_object.value("last_path_executable").toString().toStdString();
+        this->last_path_executable =
+            ::TrimEndSeparator(json_executables_object.value("last_path_executable").toString().toStdString());
     }
 
     if (json_executables_object.value("clear_on_launch") != QJsonValue::Undefined) {
@@ -181,7 +182,7 @@ bool ExecutableManager::Load(const QJsonObject& json_root_object, ConfiguratorMo
         Executable executable;
 
         const QJsonObject& json_application_object = json_list_object.value(json_list_keys[i]).toObject();
-        executable.path = json_list_keys[i].toStdString();
+        executable.path = ::TrimEndSeparator(json_list_keys[i].toStdString());
         executable.enabled = json_application_object.value("enabled").toBool();
         if (json_application_object.value("removable") != QJsonValue::Undefined) {
             executable.removable = json_application_object.value("removable").toBool();
@@ -206,6 +207,10 @@ bool ExecutableManager::Load(const QJsonObject& json_root_object, ConfiguratorMo
             }
 
             executable_options.log_file = json_options_array[j].toObject().value("log_file").toString().toStdString();
+            // Repair the log file name generated from an application bundle path with a trailing separator ("${VULKAN_HOME}/.txt")
+            if (!executable_options.log_file.Empty() && executable_options.log_file.Basename().empty()) {
+                executable_options.log_file = std::string("${VULKAN_HOME}/") + executable.path.Basename() + ".txt";
+            }
 
             executable.AddOptions(executable_options);
         }
