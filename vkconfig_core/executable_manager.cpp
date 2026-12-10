@@ -106,7 +106,7 @@ const char* GetExecutable(ExecutableId id) {
                 "vulkanCapsViewer.exe",  // PLATFORM_WINDOWS_X86
                 "vulkanCapsViewer.exe",  // PLATFORM_WINDOWS_ARM
                 "vulkanCapsViewer",      // PLATFORM_LINUX
-                "vulkanCapsViewer",      // PLATFORM_MACOS
+                "vulkanCapsViewer.app",  // PLATFORM_MACOS
                 "N/A",                   // PLATFORM_ANDROID
                 "N/A"                    // PLATFORM_IOS
             };
@@ -144,6 +144,21 @@ static const DefaultExecutable defaults_executables[] = {
      "vulkanCapsViewer",
      true,
      {{"Open GUI", "${VULKAN_HOME}", ""}, {"Export GPU Info", "${VULKAN_HOME}", "--deviceindex=0 \"-s vulkanCapsViewer.json\""}}}};
+
+static Path FindDefaultExecutablePath(const Path& executable_path) {
+    for (std::size_t i = 0, n = std::size(::defaults_executables); i < n; ++i) {
+        if (::defaults_executables[i].name != executable_path.Basename()) {
+            continue;
+        }
+
+        const DefaultPath& default_path = ::GetDefaultExecutablePath(::defaults_executables[i].key);
+        if (default_path.executable_path.Exists()) {
+            return default_path.executable_path;
+        }
+    }
+
+    return Path();
+}
 
 std::string ExecutableManager::Log() const {
     std::string log;
@@ -217,6 +232,17 @@ bool ExecutableManager::Load(const QJsonObject& json_root_object, ConfiguratorMo
         // Must be call after adding all options because `SetActiveOptions` check whether the label in `active_option` exist in the
         // options list
         executable.SetActiveOptions(json_application_object.value("active_option").toString().toStdString());
+
+        // Repair a default executable that was not found when it was created and stored as a bare executable name
+        if (!executable.path.Exists() && executable.path.RelativePath().find_first_of("/\\") == std::string::npos) {
+            const Path repaired_path = ::FindDefaultExecutablePath(executable.path);
+            if (!repaired_path.Empty()) {
+                if (this->active_executable == executable.path) {
+                    this->active_executable = repaired_path;
+                }
+                executable.path = repaired_path;
+            }
+        }
 
         this->data.push_back(executable);
     }
