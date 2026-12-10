@@ -89,10 +89,6 @@ TabConfigurations::TabConfigurations(MainWindow& window, std::shared_ptr<Ui::Mai
                   SLOT(on_configurations_executable_scope_currentIndexChanged(int)));
     this->connect(this->ui->configurations_executable_list, SIGNAL(currentIndexChanged(int)), this,
                   SLOT(on_configurations_executable_list_currentIndexChanged(int)));
-    this->connect(this->ui->configurations_executable_append, SIGNAL(clicked()), this,
-                  SLOT(on_configurations_executable_append_pressed()));
-    this->connect(this->ui->configurations_executable_remove, SIGNAL(clicked()), this,
-                  SLOT(on_configurations_executable_remove_pressed()));
     this->connect(this->ui->configurations_settings_reset, SIGNAL(clicked()), this,
                   SLOT(on_configurations_settings_reset_pressed()));
 
@@ -124,7 +120,7 @@ TabConfigurations::TabConfigurations(MainWindow& window, std::shared_ptr<Ui::Mai
     this->ui->configurations_group_box_scope->blockSignals(true);
     this->ui->configurations_group_box_scope->setVisible(configurator.configuration_show_scope ||
                                                          configurator.GetExecutableScope() != EXECUTABLE_ANY);
-    this->ui->configurations_group_box_scope->blockSignals(true);
+    this->ui->configurations_group_box_scope->blockSignals(false);
 
     this->ui->configurations_executable_scope->blockSignals(true);
     this->ui->configurations_executable_scope->clear();
@@ -397,12 +393,10 @@ void TabConfigurations::UpdateUI(UpdateUIMode ui_update_mode) {
     this->ui->configurations_group_box_scope->blockSignals(true);
     this->ui->configurations_group_box_scope->setVisible(configurator.configuration_show_scope);
     this->ui->configurations_group_box_scope->setChecked(configurator.layers_override_enabled);
-    this->ui->configurations_group_box_scope->blockSignals(true);
+    this->ui->configurations_group_box_scope->blockSignals(false);
 
     this->ui->configurations_executable_scope->setToolTip(::GetTooltip(scope));
     this->ui->configurations_executable_list->setEnabled(enabled_executable);
-    this->ui->configurations_executable_append->setEnabled(enabled_executable);
-    this->ui->configurations_executable_remove->setEnabled(enabled_executable && (configurator.executables.Size() > 1));
 
     this->ui->configurations_group_box_list->blockSignals(true);
     this->ui->configurations_group_box_list->setEnabled(configurator.HasEnabledUI(ENABLE_UI_CONFIG));
@@ -1203,57 +1197,6 @@ void TabConfigurations::on_configurations_executable_list_currentIndexChanged(in
 
     this->UpdateUI(UPDATE_REFRESH_UI);
     this->window.UpdateUI_Status();
-}
-
-void TabConfigurations::on_configurations_executable_append_pressed() {
-    Configurator& configurator = Configurator::Get();
-
-    const Path& last_path = configurator.executables.last_path_executable;
-    const Path selected_path =
-        QFileDialog::getOpenFileName(&this->window, "Executable Path", last_path.AbsolutePath().c_str(), ::GetExecutableFilter())
-            .toStdString();
-
-    if (selected_path.Empty()) {
-        return;
-    }
-
-    configurator.executables.AppendExecutable(selected_path);
-
-    this->UpdateUI(UPDATE_REBUILD_UI);
-}
-
-void TabConfigurations::on_configurations_executable_remove_pressed() {
-    Configurator& configurator = Configurator::Get();
-    const Executable* executable = configurator.executables.GetActiveExecutable();
-    assert(executable != nullptr);
-
-    if (!(configurator.Get(HIDE_MESSAGE_WARN_REMOVE_EXECUTABLE))) {
-        QMessageBox message;
-        message.setWindowTitle(format("Removing an executable from %s", VKCONFIG_NAME).c_str());
-        message.setText(format("The '%s' executable '%s' is being removed, and its options will be lost.", VKCONFIG_NAME,
-                               executable->path.AbsolutePath().c_str())
-                            .c_str());
-        message.setInformativeText("Do you want to continue?");
-        message.setIcon(QMessageBox::Warning);
-        message.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
-        message.setDefaultButton(QMessageBox::Yes);
-        message.setCheckBox(new QCheckBox("Do not show again."));
-        int ret_val = message.exec();
-
-        if (message.checkBox()->isChecked()) {
-            configurator.Set(HIDE_MESSAGE_WARN_REMOVE_EXECUTABLE);
-        }
-
-        if (ret_val == QMessageBox::No) {
-            return;
-        }
-    }
-
-    configurator.Surrender(OVERRIDE_AREA_ALL);
-    configurator.executables.RemoveExecutable();
-    configurator.Override(OVERRIDE_AREA_ALL);
-
-    this->UpdateUI(UPDATE_REBUILD_UI);
 }
 
 void TabConfigurations::on_configurations_list_toggled(bool checked) {

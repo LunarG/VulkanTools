@@ -40,6 +40,11 @@ enum UpdateUIMode {
 
 ThemeMode GetActualThemeMode(ThemeMode mode);
 
+class Path;
+
+// Whether vulkaninfo exists. If not, warns the user once per session, unless the user hid the warning.
+bool CheckVulkanInfoFound(const Path& path);
+
 class Tab : public QObject {
     Q_OBJECT
 
