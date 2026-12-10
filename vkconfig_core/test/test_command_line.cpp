@@ -608,6 +608,122 @@ TEST(test_command_line, usage_mode_loader_override_invalid_args) {
     EXPECT_EQ(HELP_LOADER, command_line.help);
 }
 
+TEST(test_command_line, usage_mode_loader_import) {
+    static char* argv[] = {(char*)"vkconfig", (char*)"loader", (char*)"--import", (char*)":/test/reference_configuration.json"};
+    int argc = static_cast<int>(std::size(argv));
+
+    CommandLine command_line(argc, argv);
+
+    EXPECT_EQ(COMMAND_LOADER, command_line.command);
+    EXPECT_EQ(COMMAND_LOADER_IMPORT, command_line.command_loader_arg);
+    EXPECT_STREQ("default", command_line.selected_configuration_name.c_str());
+    EXPECT_STREQ(":/test/reference_configuration.json",
+                 ::ConvertStandardSeparators(command_line.GetInputPath().RelativePath()).c_str());
+    EXPECT_STREQ("vk_layer_settings.txt", ::ConvertStandardSeparators(command_line.GetOutputPath().RelativePath()).c_str());
+    EXPECT_EQ(ERROR_NONE, command_line.error);
+    EXPECT_TRUE(command_line.error_args.empty());
+    EXPECT_EQ(HELP_DEFAULT, command_line.help);
+}
+
+TEST(test_command_line, usage_mode_loader_import_missing_arg) {
+    static char* argv[] = {(char*)"vkconfig", (char*)"loader", (char*)"--import"};
+    int argc = static_cast<int>(std::size(argv));
+
+    CommandLine command_line(argc, argv);
+
+    EXPECT_EQ(COMMAND_LOADER, command_line.command);
+    EXPECT_EQ(COMMAND_LOADER_IMPORT, command_line.command_loader_arg);
+    EXPECT_TRUE(command_line.GetInputPath().Empty());
+    EXPECT_EQ(ERROR_MISSING_COMMAND_ARGUMENT, command_line.error);
+    EXPECT_EQ(2, command_line.error_args.size());
+    EXPECT_EQ(HELP_LOADER, command_line.help);
+}
+
+TEST(test_command_line, usage_mode_loader_import_file_not_found) {
+    static char* argv[] = {(char*)"vkconfig", (char*)"loader", (char*)"--import", (char*)":/test/no_such_configuration.json"};
+    int argc = static_cast<int>(std::size(argv));
+
+    CommandLine command_line(argc, argv);
+
+    EXPECT_EQ(COMMAND_LOADER, command_line.command);
+    EXPECT_EQ(COMMAND_LOADER_IMPORT, command_line.command_loader_arg);
+    EXPECT_EQ(ERROR_FILE_NOTFOUND, command_line.error);
+    EXPECT_EQ(2, command_line.error_args.size());
+}
+
+TEST(test_command_line, usage_mode_loader_export) {
+    static char* argv[] = {(char*)"vkconfig", (char*)"loader", (char*)"--export", (char*)"Validation",
+                           (char*)"exported_configuration.json"};
+    int argc = static_cast<int>(std::size(argv));
+
+    CommandLine command_line(argc, argv);
+
+    EXPECT_EQ(COMMAND_LOADER, command_line.command);
+    EXPECT_EQ(COMMAND_LOADER_EXPORT, command_line.command_loader_arg);
+    EXPECT_STREQ("Validation", command_line.selected_configuration_name.c_str());
+    EXPECT_TRUE(command_line.GetInputPath().Empty());
+    EXPECT_STREQ("exported_configuration.json", ::ConvertStandardSeparators(command_line.GetOutputPath().RelativePath()).c_str());
+    EXPECT_EQ(ERROR_NONE, command_line.error);
+    EXPECT_TRUE(command_line.error_args.empty());
+    EXPECT_EQ(HELP_DEFAULT, command_line.help);
+}
+
+TEST(test_command_line, usage_mode_loader_export_missing_arg) {
+    static char* argv[] = {(char*)"vkconfig", (char*)"loader", (char*)"--export", (char*)"Validation"};
+    int argc = static_cast<int>(std::size(argv));
+
+    CommandLine command_line(argc, argv);
+
+    EXPECT_EQ(COMMAND_LOADER, command_line.command);
+    EXPECT_EQ(COMMAND_LOADER_EXPORT, command_line.command_loader_arg);
+    EXPECT_EQ(ERROR_MISSING_COMMAND_ARGUMENT, command_line.error);
+    EXPECT_EQ(2, command_line.error_args.size());
+    EXPECT_EQ(HELP_LOADER, command_line.help);
+}
+
+TEST(test_command_line, usage_mode_loader_export_invalid_args) {
+    static char* argv[] = {
+        (char*)"vkconfig", (char*)"loader", (char*)"--export", (char*)"Validation", (char*)"exported_configuration.json",
+        (char*)"blo"};
+    int argc = static_cast<int>(std::size(argv));
+
+    CommandLine command_line(argc, argv);
+
+    EXPECT_EQ(COMMAND_LOADER, command_line.command);
+    EXPECT_EQ(COMMAND_LOADER_EXPORT, command_line.command_loader_arg);
+    EXPECT_EQ(ERROR_INVALID_COMMAND_ARGUMENT, command_line.error);
+    EXPECT_EQ(2, command_line.error_args.size());
+    EXPECT_EQ(HELP_LOADER, command_line.help);
+}
+
+TEST(test_command_line, usage_mode_loader_delete) {
+    static char* argv[] = {(char*)"vkconfig", (char*)"loader", (char*)"--delete", (char*)"Portability"};
+    int argc = static_cast<int>(std::size(argv));
+
+    CommandLine command_line(argc, argv);
+
+    EXPECT_EQ(COMMAND_LOADER, command_line.command);
+    EXPECT_EQ(COMMAND_LOADER_DELETE, command_line.command_loader_arg);
+    EXPECT_STREQ("Portability", command_line.selected_configuration_name.c_str());
+    EXPECT_TRUE(command_line.GetInputPath().Empty());
+    EXPECT_EQ(ERROR_NONE, command_line.error);
+    EXPECT_TRUE(command_line.error_args.empty());
+    EXPECT_EQ(HELP_DEFAULT, command_line.help);
+}
+
+TEST(test_command_line, usage_mode_loader_delete_missing_arg) {
+    static char* argv[] = {(char*)"vkconfig", (char*)"loader", (char*)"--delete"};
+    int argc = static_cast<int>(std::size(argv));
+
+    CommandLine command_line(argc, argv);
+
+    EXPECT_EQ(COMMAND_LOADER, command_line.command);
+    EXPECT_EQ(COMMAND_LOADER_DELETE, command_line.command_loader_arg);
+    EXPECT_EQ(ERROR_MISSING_COMMAND_ARGUMENT, command_line.error);
+    EXPECT_EQ(2, command_line.error_args.size());
+    EXPECT_EQ(HELP_LOADER, command_line.help);
+}
+
 TEST(test_command_line, usage_mode_settings_missing_argv) {
     static char* argv[] = {(char*)"vkconfig", (char*)"settings"};
     int argc = static_cast<int>(std::size(argv));

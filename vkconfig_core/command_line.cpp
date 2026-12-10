@@ -298,15 +298,15 @@ CommandLine::CommandLine(int argc, char* argv[])
                         if (argc <= arg_offset + 1) {
                             this->_error = ERROR_MISSING_COMMAND_ARGUMENT;
                         } else {
-                            this->_output_path = argv[arg_offset + 1];
+                            this->_input_path = argv[arg_offset + 1];
 
-                            QFile file(this->_output_path.AbsolutePath().c_str());
+                            QFile file(this->_input_path.AbsolutePath().c_str());
                             const bool result = file.open(QFile::ReadOnly);
                             if (!result) {
                                 this->_error = ERROR_FILE_NOTFOUND;
                             }
                         }
-                        ++arg_offset;
+                        arg_offset += 2;
                     } break;
                     case COMMAND_LOADER_EXPORT: {
                         if (argc <= arg_offset + 2) {
@@ -320,7 +320,7 @@ CommandLine::CommandLine(int argc, char* argv[])
                                 this->_error = ERROR_FILE_NOTFOUND;
                             }
                         }
-                        arg_offset += 2;
+                        arg_offset += 3;
                     } break;
                     case COMMAND_LOADER_DELETE: {
                         if (argc <= arg_offset + 1) {
@@ -328,7 +328,7 @@ CommandLine::CommandLine(int argc, char* argv[])
                         } else {
                             this->_selected_configuration_name = argv[arg_offset + 1];
                         }
-                        ++arg_offset;
+                        arg_offset += 2;
                     } break;
                 }
 
