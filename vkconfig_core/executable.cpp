@@ -241,11 +241,11 @@ bool Executable::HasActiveOptions() const {
 }
 
 Path Executable::GetLocalLayersSettingsPath() const {
-    assert(this->GetActiveOptions() != nullptr);
-    if (this->GetActiveOptions()->working_folder.Empty()) {
+    const ExecutableOptions* options = this->GetActiveOptions();
+    if (options == nullptr || options->working_folder.Empty()) {
         return this->path.AbsoluteDir() + "/vk_layer_settings.txt";
     } else {
-        return this->GetActiveOptions()->working_folder.RelativePath() + "/vk_layer_settings.txt";
+        return options->working_folder.RelativePath() + "/vk_layer_settings.txt";
     }
 }
 
