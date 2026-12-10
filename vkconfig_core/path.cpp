@@ -98,15 +98,14 @@ std::string ConvertNativeSeparators(const std::string& path) {
 }
 
 std::string TrimEndSeparator(const std::string& path) {
-    const std::string separator = Path::Separator();
-
-    if (path.size() < separator.size()) {
+    if (path.empty()) {
         return path;
     }
 
-    std::string sub = path.substr(path.size() - separator.size(), path.size());
-    if (sub == separator) {
-        return path.substr(0, path.size() - separator.size());
+    // '/' is accepted on every platform: paths stored in settings files use '/' even on Windows
+    const char last = path.back();
+    if (last == '/' || last == Path::Separator()[0]) {
+        return path.substr(0, path.size() - 1);
     } else {
         return path;
     }
