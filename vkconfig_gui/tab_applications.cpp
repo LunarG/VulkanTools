@@ -176,6 +176,9 @@ void TabApplications::UpdateUI(UpdateUIMode mode) {
     }
 
     ui->launch_clear_at_launch->setChecked(configurator.executables.launcher_clear_on_launch);
+    ui->launch_stdout_display->blockSignals(true);
+    ui->launch_stdout_display->setCurrentIndex(configurator.stdout_display);
+    ui->launch_stdout_display->blockSignals(false);
 
     this->on_launch_executable_list_activated(configurator.executables.GetActiveExecutableIndex());
 
