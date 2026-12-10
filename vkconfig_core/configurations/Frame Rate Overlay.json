@@ -1,7 +1,7 @@
 {
     "file_format_version": "3.0.0",
     "configuration": {
-        "name": "Performance Overview",
+        "name": "Frame Rate Overlay",
         "version": 1,
         "platforms": [
             "WINDOWS",
