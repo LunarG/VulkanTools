@@ -30,6 +30,8 @@
 #include <QShortcut>
 #include <QScrollBar>
 
+static const int VULKANINFO_TIMEOUT_MS = 5000;
+
 TabDiagnostics::TabDiagnostics(MainWindow& window, std::shared_ptr<Ui::MainWindow> ui)
     : Tab(TAB_DIAGNOSTIC, window, ui), timer_search(new QTimer(this)) {
     this->connect(this->ui->diagnostic_mode, SIGNAL(currentIndexChanged(int)), this, SLOT(on_mode_changed(int)));
@@ -100,6 +102,29 @@ TabDiagnostics::TabDiagnostics(MainWindow& window, std::shared_ptr<Ui::MainWindo
 }
 
 TabDiagnostics::~TabDiagnostics() {}
+
+void TabDiagnostics::ShowVulkanInfoFailures() {
+    if (this->vulkaninfo_failures.empty()) {
+        return;
+    }
+
+    std::string details;
+    for (std::size_t i = 0, n = this->vulkaninfo_failures.size(); i < n; ++i) {
+        details += format("- %s\n", this->vulkaninfo_failures[i].c_str());
+    }
+    this->vulkaninfo_failures.clear();
+
+    QMessageBox alert;
+    alert.setWindowTitle("vulkaninfo did not complete");
+    alert.setText("vulkaninfo was stopped before it could generate the diagnostic output.");
+    alert.setInformativeText(
+        format("The following diagnostics are missing:\n%s\nA Vulkan driver may be hanging or slow to initialize.", details.c_str())
+            .c_str());
+    alert.setStandardButtons(QMessageBox::Ok);
+    alert.setDefaultButton(QMessageBox::Ok);
+    alert.setIcon(QMessageBox::Warning);
+    alert.exec();
+}
 
 std::string TabDiagnostics::BuildStatus(DiagnosticMode selected_mode, std::size_t mode_index) {
     this->log_path.Clear();
@@ -199,13 +224,23 @@ std::string TabDiagnostics::BuildStatus(DiagnosticMode selected_mode, std::size_
             this->process->closeWriteChannel();
 
             // waitForFinished returns false on timeout, on error or if the process failed to start
-            if (!this->process->waitForFinished(5000)) {
-                const std::string error = this->process->errorString().toStdString();
+            if (!this->process->waitForFinished(VULKANINFO_TIMEOUT_MS)) {
+                std::string reason;
                 if (this->process->state() != QProcess::NotRunning) {
+                    reason = format("timed out after %g seconds", VULKANINFO_TIMEOUT_MS / 1000.0);
                     this->process->kill();
                     this->process->waitForFinished();
+                } else {
+                    reason = this->process->errorString().toStdString();
                 }
-                this->status = format("vulkaninfo did not complete: %s", error.c_str());
+
+                std::string target = ::GetToken(selected_mode);
+                if (selected_mode == DIAGNOSTIC_VULKAN_PROFILE) {
+                    target += format(" (%s)", configurator.vulkan_system_info.physicalDevices[mode_index].deviceName.c_str());
+                }
+
+                this->status = format("vulkaninfo did not complete: %s", reason.c_str());
+                this->vulkaninfo_failures.push_back(format("%s: %s", target.c_str(), reason.c_str()));
             }
 
             configurator.SetExecutableScope(saved_scope);
@@ -273,9 +308,11 @@ std::string TabDiagnostics::BuildStatus(DiagnosticMode selected_mode, std::size_
 }
 
 void TabDiagnostics::UpdateStatus() {
+    this->vulkaninfo_failures.clear();
     this->status = this->BuildStatus(this->mode, this->ui->diagnostic_mode_options->currentIndex());
 
     this->ui->diagnostic_status_text->setPlainText(this->status.c_str());
+    this->ShowVulkanInfoFailures();
 
     this->ui->diagnostic_search_clear->setEnabled(!this->ui->diagnostic_search_edit->text().isEmpty());
     this->ui->diagnostic_search_edit->setFocus();
@@ -498,7 +535,11 @@ void TabDiagnostics::on_mode_changed(int index) {
     this->on_refresh_log();
 }
 
-void TabDiagnostics::on_mode_options_changed(int index) { this->status = this->BuildStatus(this->mode, index); }
+void TabDiagnostics::on_mode_options_changed(int index) {
+    this->vulkaninfo_failures.clear();
+    this->status = this->BuildStatus(this->mode, index);
+    this->ShowVulkanInfoFailures();
+}
 
 void TabDiagnostics::on_export_folder() {
     Configurator& configurator = Configurator::Get();
@@ -519,6 +560,9 @@ void TabDiagnostics::on_export_folder() {
 
     configurator.last_path_status = export_dir = selected_dir.toStdString();
     QDesktopServices::openUrl(QUrl::fromLocalFile(export_dir.AbsolutePath().c_str()));
+
+    // Collect vulkaninfo failures across all diagnostics so that only one warning is displayed
+    this->vulkaninfo_failures.clear();
 
     for (int diag_index = 0, diag_count = DIAGNOSTIC_MODE_COUNT; diag_index < diag_count; ++diag_index) {
         DiagnosticMode current_mode = static_cast<DiagnosticMode>(diag_index);
@@ -584,6 +628,8 @@ void TabDiagnostics::on_export_folder() {
     }
 
     this->status = saved_status;
+
+    this->ShowVulkanInfoFailures();
 }
 
 void TabDiagnostics::on_export_file() {
