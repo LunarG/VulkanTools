@@ -710,6 +710,7 @@ std::vector<std::string> CollectProfileNamesFromDir(const Path& profile_path) {
 
 static bool IsPortableChar(char c) {
     if (c == '\\' || c == '/') return false;
+    if (c == '"') return false;
     if (c == '|' || c == '<' || c == '>') return false;
     if (c == ':' || c == '*' || c == '?') return false;
 
