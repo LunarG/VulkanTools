@@ -370,8 +370,14 @@ bool ConfigurationManager::ImportConfiguration(const LayerManager& layers, const
         return false;
     }
 
-    configuration_name = configuration.key =
-        MakeConfigurationName(this->available_configurations, configuration.key + " (Imported)");
+    const std::string imported_name = MakeConfigurationName(this->available_configurations, configuration.key + " (Imported)");
+
+    // The configuration name is used to build the configuration filename
+    if (!IsPortableFilename(imported_name) || imported_name.size() > 255) {
+        return false;
+    }
+
+    configuration_name = configuration.key = imported_name;
     this->available_configurations.push_back(configuration);
     this->SortConfigurations();
 

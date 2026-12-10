@@ -424,4 +424,5 @@ TEST(test_path, is_portable_filename_invalid) {
     EXPECT_TRUE(!IsPortableFilename("VulkanConfigurator2\\.json"));
     EXPECT_TRUE(!IsPortableFilename("VulkanConfigurator*"));
     EXPECT_TRUE(!IsPortableFilename("Vulkan:Configurator"));
+    EXPECT_TRUE(!IsPortableFilename("Vulkan\"Configurator"));
 }
