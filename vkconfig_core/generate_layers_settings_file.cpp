@@ -97,8 +97,8 @@ bool GenerateSettingsTXT(Configurator& configurator, OverrideArea override_area,
             }
 
             QFile file(layers_settings.settings_path.AbsolutePath().c_str());
-            result_settings_file = result_settings_file && file.open(QIODevice::WriteOnly | QIODevice::Text);
-            if (!result_settings_file) {
+            if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+                result_settings_file = false;
                 configurator.Log(LOG_ERROR,
                                  format("Cannot open file:\n\t%s", layers_settings.settings_path.AbsolutePath().c_str()));
                 continue;
