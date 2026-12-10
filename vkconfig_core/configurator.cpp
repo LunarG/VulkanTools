@@ -75,8 +75,6 @@ Configurator& Configurator::Get() {
 void Configurator::Release() { ::configurator.reset(); }
 
 Configurator::Configurator() : mode(init_mode) {
-    this->layers.validate_manifests = true;
-
 #ifdef SDK_VERSION
     const Version sdk_version(SDK_VERSION);
     if (sdk_version != Version::NONE) {
@@ -1420,8 +1418,8 @@ bool Configurator::Save() const {
         }
 
         QJsonArray json_hide_validation_messages;
-        for (auto it = this->layers.hide_validation_message_paths.begin();
-             it != this->layers.hide_validation_message_paths.end(); ++it) {
+        for (auto it = this->layers.hide_validation_message_paths.begin(); it != this->layers.hide_validation_message_paths.end();
+             ++it) {
             json_hide_validation_messages.append(it->AbsolutePath().c_str());
         }
 
