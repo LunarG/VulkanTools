@@ -28,7 +28,7 @@ const char* GetLabel(TabType type) {
         "Vulkan Layers Configuration",  // TAB_CONFIGURATIONS
         "Vulkan Layers Available",      // TAB_LAYERS_PATHS
         "Vulkan Drivers",               // TAB_DRIVERS
-        "Application Launcher",         // TAB_APPLICATIONS
+        "Applications",                 // TAB_APPLICATIONS
         "Diagnostics",                  // TAB_DIAGNOSTIC
         "Documentation",                // TAB_DOCUMENTATION
         "Preferences",                  // TAB_PREFERENCES

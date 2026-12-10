@@ -152,6 +152,11 @@ std::string TabDiagnostics::BuildStatus(DiagnosticMode selected_mode, std::size_
             const DefaultExecutable defaults_executable{::GetExecutable(EXECUTABLE_VKINFO), "vulkaninfo"};
             const Executable executable(defaults_executable);
 
+            if (!::CheckVulkanInfoFound(executable.path)) {
+                log_status = format("'%s' not found.", executable.path.AbsolutePath().c_str());
+                break;
+            }
+
             if (this->process == nullptr) {
                 this->process.reset(new QProcess(this));
                 this->connect(this->process.get(), SIGNAL(readyReadStandardOutput()), this, SLOT(standardOutputAvailable()));

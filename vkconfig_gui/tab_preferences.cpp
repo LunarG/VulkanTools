@@ -128,6 +128,10 @@ void TabPreferences::UpdateUI(UpdateUIMode mode) {
     this->ui->preferences_vk_home_text->setToolTip(::Path(Path::HOME).AbsolutePath().c_str());
     this->ui->preferences_vk_home_text->blockSignals(false);
 
+    this->ui->preferences_show_executable_scope->blockSignals(true);
+    this->ui->preferences_show_executable_scope->setChecked(configurator.configuration_show_scope);
+    this->ui->preferences_show_executable_scope->blockSignals(false);
+
     this->ui->preferences_all_enabled_executables->blockSignals(true);
     this->ui->preferences_all_enabled_executables->setEnabled(configurator.configuration_show_scope);
     this->ui->preferences_all_enabled_executables->setCurrentIndex(
@@ -150,8 +154,6 @@ void TabPreferences::UpdatePreferences(ThemeMode new_theme_mode) {
     Configurator& configurator = Configurator::Get();
 
     // Configurations
-    this->ui->configurations_executable_append->setIcon(::Get(new_theme_mode, ::ICON_FILE_SEARCH));
-    this->ui->configurations_executable_remove->setIcon(::Get(new_theme_mode, ::ICON_FILE_REMOVE));
     this->ui->configurations_settings_reset->setIcon(::Get(new_theme_mode, ::ICON_RELOAD));
 
     // Drivers

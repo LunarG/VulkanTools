@@ -33,14 +33,14 @@ class TabConfigurations : public Tab {
     Q_OBJECT
 
    public:
-    TabConfigurations(MainWindow &window, std::shared_ptr<Ui::MainWindow> ui);
+    TabConfigurations(MainWindow& window, std::shared_ptr<Ui::MainWindow> ui);
     virtual ~TabConfigurations();
 
     virtual void UpdateUI(UpdateUIMode ui_update_mode) override;
     virtual void CleanUI() override;
-    virtual bool EventFilter(QObject *target, QEvent *event) override;
+    virtual bool EventFilter(QObject* target, QEvent* event) override;
 
-    void OnRenameConfiguration(QListWidgetItem *item);
+    void OnRenameConfiguration(QListWidgetItem* item);
 
     void UpdateUI_Configurations(UpdateUIMode ui_update_mode);
     void UpdateUI_Applications(UpdateUIMode ui_update_mode);
@@ -52,14 +52,12 @@ class TabConfigurations : public Tab {
     void on_configurations_override_toggled(bool checked);
     void on_configurations_executable_scope_currentIndexChanged(int index);
     void on_configurations_executable_list_currentIndexChanged(int index);
-    void on_configurations_executable_append_pressed();
-    void on_configurations_executable_remove_pressed();
 
     void on_configurations_list_toggled(bool checked);
     void on_configurations_layers_settings_toggled(bool checked);
 
-    void on_configurations_list_itemDoubleClicked(QListWidgetItem *item);
-    void on_configurations_list_itemChanged(QListWidgetItem *item);
+    void on_configurations_list_itemDoubleClicked(QListWidgetItem* item);
+    void on_configurations_list_itemChanged(QListWidgetItem* item);
     void on_configurations_list_currentRowChanged(int currentRow);
 
     void on_configuration_settings_file_search_pressed();
@@ -72,17 +70,17 @@ class TabConfigurations : public Tab {
 
    private:
     SettingsTreeManager _settings_tree_manager;
-    QComboBox *layer_display_mode = nullptr;
+    QComboBox* layer_display_mode = nullptr;
 
-    void OnContextMenuNewClicked(ListItem *item);
-    void OnContextMenuImportClicked(ListItem *item);
-    void OnContextMenuRenameClicked(ListItem *item);
-    void OnContextMenuDuplicateClicked(ListItem *item);
-    void OnContextMenuDeleteClicked(ListItem *item);
-    void OnContextMenuResetLayersOrderClicked(ListItem *item);
-    void OnContextMenuResetOneClicked(ListItem *item);
-    void OnContextMenuResetAllClicked(ListItem *item);
-    void OnContextMenuExportConfigsClicked(ListItem *item);
+    void OnContextMenuNewClicked(ListItem* item);
+    void OnContextMenuImportClicked(ListItem* item);
+    void OnContextMenuRenameClicked(ListItem* item);
+    void OnContextMenuDuplicateClicked(ListItem* item);
+    void OnContextMenuDeleteClicked(ListItem* item);
+    void OnContextMenuResetLayersOrderClicked(ListItem* item);
+    void OnContextMenuResetOneClicked(ListItem* item);
+    void OnContextMenuResetAllClicked(ListItem* item);
+    void OnContextMenuExportConfigsClicked(ListItem* item);
 
     void UpdatePerExecutableConfigurations();
 
