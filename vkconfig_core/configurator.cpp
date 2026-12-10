@@ -547,7 +547,7 @@ bool Configurator::Surrender(OverrideArea override_area) {
              this->GetAllEnabledExecutableBehavior() == EXECUTABLE_ALL_ENABLED_WORKING_DIR)) {
             const std::vector<Executable>& executables = this->executables.GetExecutables();
             for (std::size_t i = 0, n = executables.size(); i < n; ++i) {
-                Path path(executables[i].GetActiveOptions()->working_folder.RelativePath() + "/vk_layer_settings.txt");
+                const Path& path = executables[i].GetLocalLayersSettingsPath();
                 if (path.Exists()) {
                     bool local_removed = path.Remove();
 
