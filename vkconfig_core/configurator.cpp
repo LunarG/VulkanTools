@@ -1236,7 +1236,9 @@ bool Configurator::Load() {
         // TAB_APPLICATIONS
         if (json_interface_object.value(GetToken(TAB_APPLICATIONS)) != QJsonValue::Undefined) {
             const QJsonObject& json_object = json_interface_object.value(GetToken(TAB_APPLICATIONS)).toObject();
-            (void)json_object;
+            if (json_object.value("stdout_display") != QJsonValue::Undefined) {
+                this->stdout_display = ::GetStdoutDiaplay(json_object.value("stdout_display").toString().toStdString().c_str());
+            }
         }
 
         // TAB_DIAGNOSTICS
