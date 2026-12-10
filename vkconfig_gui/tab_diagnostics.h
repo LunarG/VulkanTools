@@ -99,6 +99,9 @@ class TabDiagnostics : public Tab {
 
     std::string BuildStatus(DiagnosticMode selected_mode, std::size_t mode_index);
     void UpdateStatus();
+    void ShowVulkanInfoFailures();
+
+    std::vector<std::string> vulkaninfo_failures;  // vulkaninfo runs that timed out or failed since the last warning
     void SearchFind(bool prev);
 
     std::unique_ptr<QProcess> process;  // Keeps track of the monitored app for diagnostic generation
