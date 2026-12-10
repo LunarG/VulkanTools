@@ -922,7 +922,7 @@ void TabApplications::on_context_menu(const QPoint& pos) {
         QTextCursor cursor = this->ui->launch_log_text->textCursor();
         if (cursor.hasSelection()) {
             QString text = cursor.selectedText();
-            this->ui->launch_log_text->setPlainText(text);
+            this->ui->launch_search_edit->setText(text);
             this->on_search_textEdited(text);
         }
         this->on_focus_search();
