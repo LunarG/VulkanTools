@@ -299,7 +299,13 @@ VulkanSystemInfo BuildVulkanSystemInfo() {
     inst_info.ppEnabledExtensionNames = instance_extensions.empty() ? nullptr : &instance_extensions[0];
 
     VkInstance instance = VK_NULL_HANDLE;
-    vk.CreateInstance(&inst_info, nullptr, &instance);
+    result = vk.CreateInstance(&inst_info, nullptr, &instance);
+
+    // Fails with VK_ERROR_INCOMPATIBLE_DRIVER when no Vulkan driver is found, e.g. the Vulkan Loader is bundled
+    // with vkconfig-gui.app on macOS but no driver is installed. The caller reports the empty physical device list.
+    if (result != VK_SUCCESS || instance == VK_NULL_HANDLE) {
+        return vulkan_system_info;
+    }
 
     uint32_t physical_device_count = 0;
     result = vk.EnumeratePhysicalDevices(instance, &physical_device_count, nullptr);

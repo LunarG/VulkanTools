@@ -134,7 +134,18 @@ int main(int argc, char* argv[]) {
     if (configurator.vulkan_system_info.physicalDevices.empty()) {
         QMessageBox alert;
         alert.setWindowTitle("Vulkan Configurator failed to start...");
-        alert.setText("Cannot find any Vulkan Physical Devices.");
+        alert.setText("Cannot find any Vulkan Physical Devices. Please install a Vulkan driver.");
+        if (VKC_PLATFORM == PLATFORM_MACOS) {
+            // On macOS, the Vulkan drivers are installed by the Vulkan SDK, unlike other platforms
+            alert.setInformativeText(
+                "On macOS, Vulkan Configurator requires the Vulkan SDK to be installed with \"System Global Installation\" "
+                "checked to find a Vulkan driver.<br><br><a href=\"https://vulkan.lunarg.com/doc/sdk\">For more information: Read the Vulkan SDK "
+                "'Getting Started' documentation</a>");
+        } else {
+            alert.setInformativeText(
+                "<a href=\"https://vulkan.lunarg.com/doc/sdk\">For more information: Read the Vulkan SDK 'Getting Started' "
+                "documentation</a>");
+        }
         alert.setIcon(QMessageBox::Critical);
         alert.exec();
         return -1;
