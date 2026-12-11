@@ -51,7 +51,7 @@ add_custom_command(TARGET vkconfig-gui POST_BUILD
     COMMENT "Running macdeployqt..."
     )
 
-# Bundle the Vulkan Loader so vkconfig doesn't rely on a system wide installation
+# Bundle the Vulkan Loader so vkconfig doesn't rely on a system-wide installation
 if(TARGET Vulkan::Loader)
     add_custom_command(TARGET vkconfig-gui POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E make_directory
