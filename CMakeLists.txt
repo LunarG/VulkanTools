@@ -17,7 +17,7 @@
 cmake_minimum_required(VERSION 3.22.1)
 
 # The VERSION field is generated with the "--generated-version" flag in the generate_source.py script
-project(VULKAN_TOOLS VERSION 1.4.370 LANGUAGES CXX)
+project(VULKAN_TOOLS VERSION 1.4.371 LANGUAGES CXX)
 
 if (WIN32)
     option(STATIC_LINK_MSVC_RUNTIME_LIBRARY "Forces linking to the static MSVC CRT library")

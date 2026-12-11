@@ -2043,6 +2043,46 @@ VKAPI_ATTR VkBool32 VKAPI_CALL vkGetPhysicalDeviceScreenPresentationSupportQNX(V
 }
 #endif  // VK_USE_PLATFORM_SCREEN_QNX
 template <ApiDumpFormat Format>
+VKAPI_ATTR VkResult VKAPI_CALL vkGetApplicationDriverStateDataNV(VkPhysicalDevice physicalDevice, size_t* pDataSize, void* pData) {
+    std::lock_guard<std::mutex> lg(ApiDumpInstance::current().outputMutex());
+    dump_function_head(ApiDumpInstance::current(), "vkGetApplicationDriverStateDataNV", "physicalDevice, pDataSize, pData", "VkResult");
+    if constexpr (Format == ApiDumpFormat::Text) {
+        if (ApiDumpInstance::current().settings().shouldPreDump() && ApiDumpInstance::current().shouldDumpOutput()) {
+            dump_before_pre_dump_formatting<Format>(ApiDumpInstance::current().settings());
+            dump_params_vkGetApplicationDriverStateDataNV<Format>(ApiDumpInstance::current(), physicalDevice, pDataSize, pData);
+        }
+    }
+    VkResult result = instance_dispatch_table(physicalDevice)->GetApplicationDriverStateDataNV(physicalDevice, pDataSize, pData);
+    if (ApiDumpInstance::current().shouldDumpOutput()) {
+        dump_return_value<Format>(ApiDumpInstance::current().settings(), "VkResult", result, dump_return_value_VkResult<Format>);
+        dump_pre_function_formatting<Format>(ApiDumpInstance::current().settings());
+        dump_params_vkGetApplicationDriverStateDataNV<Format>(ApiDumpInstance::current(), physicalDevice, pDataSize, pData);
+        dump_post_function_formatting<Format>(ApiDumpInstance::current().settings());
+        flush(ApiDumpInstance::current().settings());
+    }
+    return result;
+}
+template <ApiDumpFormat Format>
+VKAPI_ATTR VkResult VKAPI_CALL vkRestoreApplicationDriverStateNV(VkPhysicalDevice physicalDevice, const VkApplicationDriverStateRestoreInfoNV* pRestoreInfo) {
+    std::lock_guard<std::mutex> lg(ApiDumpInstance::current().outputMutex());
+    dump_function_head(ApiDumpInstance::current(), "vkRestoreApplicationDriverStateNV", "physicalDevice, pRestoreInfo", "VkResult");
+    if constexpr (Format == ApiDumpFormat::Text) {
+        if (ApiDumpInstance::current().settings().shouldPreDump() && ApiDumpInstance::current().shouldDumpOutput()) {
+            dump_before_pre_dump_formatting<Format>(ApiDumpInstance::current().settings());
+            dump_params_vkRestoreApplicationDriverStateNV<Format>(ApiDumpInstance::current(), physicalDevice, pRestoreInfo);
+        }
+    }
+    VkResult result = instance_dispatch_table(physicalDevice)->RestoreApplicationDriverStateNV(physicalDevice, pRestoreInfo);
+    if (ApiDumpInstance::current().shouldDumpOutput()) {
+        dump_return_value<Format>(ApiDumpInstance::current().settings(), "VkResult", result, dump_return_value_VkResult<Format>);
+        dump_pre_function_formatting<Format>(ApiDumpInstance::current().settings());
+        dump_params_vkRestoreApplicationDriverStateNV<Format>(ApiDumpInstance::current(), physicalDevice, pRestoreInfo);
+        dump_post_function_formatting<Format>(ApiDumpInstance::current().settings());
+        flush(ApiDumpInstance::current().settings());
+    }
+    return result;
+}
+template <ApiDumpFormat Format>
 VKAPI_ATTR void VKAPI_CALL vkGetPhysicalDeviceExternalTensorPropertiesARM(VkPhysicalDevice physicalDevice, const VkPhysicalDeviceExternalTensorInfoARM* pExternalTensorInfo, VkExternalTensorPropertiesARM* pExternalTensorProperties) {
     std::lock_guard<std::mutex> lg(ApiDumpInstance::current().outputMutex());
     dump_function_head(ApiDumpInstance::current(), "vkGetPhysicalDeviceExternalTensorPropertiesARM", "physicalDevice, pExternalTensorInfo, pExternalTensorProperties", "void");
@@ -16888,6 +16928,10 @@ VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL api_dump_known_instance_functions(VkIns
     if (strcmp(pName, "vkGetPhysicalDeviceScreenPresentationSupportQNX") == 0)
         return reinterpret_cast<PFN_vkVoidFunction>(vkGetPhysicalDeviceScreenPresentationSupportQNX<Format>);
 #endif  // VK_USE_PLATFORM_SCREEN_QNX
+    if (strcmp(pName, "vkGetApplicationDriverStateDataNV") == 0)
+        return reinterpret_cast<PFN_vkVoidFunction>(vkGetApplicationDriverStateDataNV<Format>);
+    if (strcmp(pName, "vkRestoreApplicationDriverStateNV") == 0)
+        return reinterpret_cast<PFN_vkVoidFunction>(vkRestoreApplicationDriverStateNV<Format>);
     if (strcmp(pName, "vkGetPhysicalDeviceExternalTensorPropertiesARM") == 0)
         return reinterpret_cast<PFN_vkVoidFunction>(vkGetPhysicalDeviceExternalTensorPropertiesARM<Format>);
     if (strcmp(pName, "vkGetPhysicalDeviceOpticalFlowImageFormatsNV") == 0)
