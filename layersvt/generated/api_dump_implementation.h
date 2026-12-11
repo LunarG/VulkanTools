@@ -1732,6 +1732,9 @@ void dump_return_value_VkResult(const VkResult& object, const ApiDumpSettings& s
         case VK_ERROR_COMPRESSION_EXHAUSTED_EXT:
             dump_enum<Format>(settings, "VK_ERROR_COMPRESSION_EXHAUSTED_EXT", static_cast<int32_t>(object));
             break;
+        case VK_ERROR_INCOMPATIBLE_APPLICATION_DRIVER_STATE_NV:
+            dump_enum<Format>(settings, "VK_ERROR_INCOMPATIBLE_APPLICATION_DRIVER_STATE_NV", static_cast<int32_t>(object));
+            break;
         case VK_INCOMPATIBLE_SHADER_BINARY_EXT:
             dump_enum<Format>(settings, "VK_INCOMPATIBLE_SHADER_BINARY_EXT", static_cast<int32_t>(object));
             break;
@@ -4338,6 +4341,15 @@ void dump_VkStructureType(const VkStructureType object, const ApiDumpSettings& s
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LINEAR_COLOR_ATTACHMENT_FEATURES_NV:
             dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LINEAR_COLOR_ATTACHMENT_FEATURES_NV", static_cast<uint32_t>(object));
             break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_APPLICATION_DRIVER_STATE_FEATURES_NV:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_APPLICATION_DRIVER_STATE_FEATURES_NV", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_APPLICATION_DRIVER_STATE_PROPERTIES_NV:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_APPLICATION_DRIVER_STATE_PROPERTIES_NV", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_APPLICATION_DRIVER_STATE_RESTORE_INFO_NV:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_APPLICATION_DRIVER_STATE_RESTORE_INFO_NV", static_cast<uint32_t>(object));
+            break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MAXIMAL_RECONVERGENCE_FEATURES_KHR:
             dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MAXIMAL_RECONVERGENCE_FEATURES_KHR", static_cast<uint32_t>(object));
             break;
@@ -5568,6 +5580,33 @@ void dump_VkStructureType(const VkStructureType object, const ApiDumpSettings& s
             break;
         case VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV:
             dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_FEATURES_NV:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_FEATURES_NV", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITIES_NV:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITIES_NV", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUALITY_LEVEL_DOWNSAMPLED_PICTURES_PROPERTIES_NV:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUALITY_LEVEL_DOWNSAMPLED_PICTURES_PROPERTIES_NV", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_INFO_NV:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_INFO_NV", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_SESSION_CREATE_INFO_NV:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_SESSION_CREATE_INFO_NV", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURE_IMAGE_CREATE_INFO_NV:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURE_IMAGE_CREATE_INFO_NV", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_FEATURES_NV:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_FEATURES_NV", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_CAPABILITIES_NV:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_CAPABILITIES_NV", static_cast<uint32_t>(object));
+            break;
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_INFO_NV:
+            dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_INFO_NV", static_cast<uint32_t>(object));
             break;
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE:
             dump_enum<Format>(settings, "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE", static_cast<uint32_t>(object));
@@ -8227,6 +8266,9 @@ void dump_VkDriverId(const VkDriverId object, const ApiDumpSettings& settings, c
             break;
         case VK_DRIVER_ID_AURORA_BOREALIS:
             dump_enum<Format>(settings, "VK_DRIVER_ID_AURORA_BOREALIS", static_cast<uint32_t>(object));
+            break;
+        case VK_DRIVER_ID_MESA_DORAJI:
+            dump_enum<Format>(settings, "VK_DRIVER_ID_MESA_DORAJI", static_cast<uint32_t>(object));
             break;
         default:
             dump_enum_with_value<Format>(settings, "UNKNOWN", static_cast<uint32_t>(object));
@@ -11062,6 +11104,21 @@ void dump_VkImageTilingControlEXT(const VkImageTilingControlEXT object, const Ap
             break;
         case VK_IMAGE_TILING_CONTROL_MAX_PERFORMANCE_EXT:
             dump_enum<Format>(settings, "VK_IMAGE_TILING_CONTROL_MAX_PERFORMANCE_EXT", static_cast<uint32_t>(object));
+            break;
+        default:
+            dump_enum_with_value<Format>(settings, "UNKNOWN", static_cast<uint32_t>(object));
+    }
+    dump_end<Format>(settings, OutputConstruct::value, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeDownsamplingFilterClassNV(const VkVideoEncodeDownsamplingFilterClassNV object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::value, type_name, var_name, indents, address);
+    switch ((int64_t)object) {
+        case VK_VIDEO_ENCODE_DOWNSAMPLING_FILTER_CLASS_LOW_PASS_NV:
+            dump_enum<Format>(settings, "VK_VIDEO_ENCODE_DOWNSAMPLING_FILTER_CLASS_LOW_PASS_NV", static_cast<uint32_t>(object));
+            break;
+        case VK_VIDEO_ENCODE_DOWNSAMPLING_FILTER_CLASS_POINT_SAMPLED_NV:
+            dump_enum<Format>(settings, "VK_VIDEO_ENCODE_DOWNSAMPLING_FILTER_CLASS_POINT_SAMPLED_NV", static_cast<uint32_t>(object));
             break;
         default:
             dump_enum_with_value<Format>(settings, "UNKNOWN", static_cast<uint32_t>(object));
@@ -15117,6 +15174,10 @@ void dump_VkVideoSessionCreateFlagBitsKHR(const VkVideoSessionCreateFlagBitsKHR 
         settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_SESSION_CREATE_INLINE_SESSION_PARAMETERS_BIT_KHR";
         is_first = false;
     }
+    if (object & VK_VIDEO_SESSION_CREATE_ALLOW_ENCODE_DOWNSAMPLED_PICTURES_BIT_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_SESSION_CREATE_ALLOW_ENCODE_DOWNSAMPLED_PICTURES_BIT_NV";
+        is_first = false;
+    }
 
     if (!is_first)
         settings.stream() << ")";
@@ -18209,6 +18270,127 @@ void dump_VkCooperativeMatrixFlagBitsEXT(const VkCooperativeMatrixFlagBitsEXT ob
     dump_end<Format>(settings, OutputConstruct::value, indents);
 }
 
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeDownsampledPicturesCapabilityFlagBitsNV(const VkVideoEncodeDownsampledPicturesCapabilityFlagBitsNV object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::value, type_name, var_name, indents, address);
+    dump_value_start<Format>(settings);
+    settings.stream() << object;
+    bool is_first = true;
+    if (object & VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITY_DOWNSAMPLED_INPUT_BIT_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITY_DOWNSAMPLED_INPUT_BIT_NV";
+        is_first = false;
+    }
+    if (object & VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITY_IMPLEMENTATION_DOWNSAMPLING_BIT_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITY_IMPLEMENTATION_DOWNSAMPLING_BIT_NV";
+        is_first = false;
+    }
+    if (object & VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITY_ENCODE_INPUT_MARGIN_READ_BIT_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITY_ENCODE_INPUT_MARGIN_READ_BIT_NV";
+        is_first = false;
+    }
+    if (object & VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITY_DOWNSAMPLED_MARGIN_READ_BIT_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITY_DOWNSAMPLED_MARGIN_READ_BIT_NV";
+        is_first = false;
+    }
+
+    if (!is_first)
+        settings.stream() << ")";
+    dump_value_end<Format>(settings);
+    dump_end<Format>(settings, OutputConstruct::value, indents);
+}
+
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeDownsampledReferenceSourceFlagBitsNV(const VkVideoEncodeDownsampledReferenceSourceFlagBitsNV object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::value, type_name, var_name, indents, address);
+    dump_value_start<Format>(settings);
+    settings.stream() << object;
+    bool is_first = true;
+    if (object == VK_VIDEO_ENCODE_DOWNSAMPLED_REFERENCE_SOURCE_NONE_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_ENCODE_DOWNSAMPLED_REFERENCE_SOURCE_NONE_NV";
+        is_first = false;
+    }
+    if (object & VK_VIDEO_ENCODE_DOWNSAMPLED_REFERENCE_SOURCE_IMPLEMENTATION_BIT_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_ENCODE_DOWNSAMPLED_REFERENCE_SOURCE_IMPLEMENTATION_BIT_NV";
+        is_first = false;
+    }
+
+    if (!is_first)
+        settings.stream() << ")";
+    dump_value_end<Format>(settings);
+    dump_end<Format>(settings, OutputConstruct::value, indents);
+}
+
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeDownsampleFactorFlagBitsNV(const VkVideoEncodeDownsampleFactorFlagBitsNV object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::value, type_name, var_name, indents, address);
+    dump_value_start<Format>(settings);
+    settings.stream() << object;
+    bool is_first = true;
+    if (object & VK_VIDEO_ENCODE_DOWNSAMPLE_FACTOR_2X2_BIT_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_ENCODE_DOWNSAMPLE_FACTOR_2X2_BIT_NV";
+        is_first = false;
+    }
+    if (object & VK_VIDEO_ENCODE_DOWNSAMPLE_FACTOR_4X4_BIT_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_ENCODE_DOWNSAMPLE_FACTOR_4X4_BIT_NV";
+        is_first = false;
+    }
+    if (object & VK_VIDEO_ENCODE_DOWNSAMPLE_FACTOR_8X8_BIT_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_ENCODE_DOWNSAMPLE_FACTOR_8X8_BIT_NV";
+        is_first = false;
+    }
+    if (object & VK_VIDEO_ENCODE_DOWNSAMPLE_FACTOR_16X16_BIT_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_ENCODE_DOWNSAMPLE_FACTOR_16X16_BIT_NV";
+        is_first = false;
+    }
+
+    if (!is_first)
+        settings.stream() << ")";
+    dump_value_end<Format>(settings);
+    dump_end<Format>(settings, OutputConstruct::value, indents);
+}
+
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeDownsampledPictureComponentFlagBitsNV(const VkVideoEncodeDownsampledPictureComponentFlagBitsNV object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::value, type_name, var_name, indents, address);
+    dump_value_start<Format>(settings);
+    settings.stream() << object;
+    bool is_first = true;
+    if (object & VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURE_COMPONENT_LUMA_BIT_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURE_COMPONENT_LUMA_BIT_NV";
+        is_first = false;
+    }
+    if (object & VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURE_COMPONENT_CHROMA_BIT_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURE_COMPONENT_CHROMA_BIT_NV";
+        is_first = false;
+    }
+
+    if (!is_first)
+        settings.stream() << ")";
+    dump_value_end<Format>(settings);
+    dump_end<Format>(settings, OutputConstruct::value, indents);
+}
+
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeRateLimitedQuantizationMapFlagBitsNV(const VkVideoEncodeRateLimitedQuantizationMapFlagBitsNV object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::value, type_name, var_name, indents, address);
+    dump_value_start<Format>(settings);
+    settings.stream() << object;
+    bool is_first = true;
+    if (object & VK_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_LIMIT_NEGATIVE_DELTAS_BIT_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_LIMIT_NEGATIVE_DELTAS_BIT_NV";
+        is_first = false;
+    }
+    if (object & VK_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_LIMIT_POSITIVE_DELTAS_BIT_NV) {
+        settings.stream() << (is_first ? " (" : " | ") << "VK_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_LIMIT_POSITIVE_DELTAS_BIT_NV";
+        is_first = false;
+    }
+
+    if (!is_first)
+        settings.stream() << ")";
+    dump_value_end<Format>(settings);
+    dump_end<Format>(settings, OutputConstruct::value, indents);
+}
+
 //=========================== Flag Implementations ==========================//
 
 template <ApiDumpFormat Format>
@@ -19297,6 +19479,26 @@ void dump_VkUbmSurfaceCreateFlagsSEC(const VkUbmSurfaceCreateFlagsSEC object, co
     dump_end<Format>(settings, OutputConstruct::value, indents);
 }
 #endif  // VK_USE_PLATFORM_UBM_SEC
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeDownsampledPicturesCapabilityFlagsNV(const VkVideoEncodeDownsampledPicturesCapabilityFlagsNV object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_VkVideoEncodeDownsampledPicturesCapabilityFlagBitsNV<Format>(static_cast<VkVideoEncodeDownsampledPicturesCapabilityFlagBitsNV>(object), settings, type_name, var_name, indents, address);
+}
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeDownsampledReferenceSourceFlagsNV(const VkVideoEncodeDownsampledReferenceSourceFlagsNV object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_VkVideoEncodeDownsampledReferenceSourceFlagBitsNV<Format>(static_cast<VkVideoEncodeDownsampledReferenceSourceFlagBitsNV>(object), settings, type_name, var_name, indents, address);
+}
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeDownsampleFactorFlagsNV(const VkVideoEncodeDownsampleFactorFlagsNV object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_VkVideoEncodeDownsampleFactorFlagBitsNV<Format>(static_cast<VkVideoEncodeDownsampleFactorFlagBitsNV>(object), settings, type_name, var_name, indents, address);
+}
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeDownsampledPictureComponentFlagsNV(const VkVideoEncodeDownsampledPictureComponentFlagsNV object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_VkVideoEncodeDownsampledPictureComponentFlagBitsNV<Format>(static_cast<VkVideoEncodeDownsampledPictureComponentFlagBitsNV>(object), settings, type_name, var_name, indents, address);
+}
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeRateLimitedQuantizationMapFlagsNV(const VkVideoEncodeRateLimitedQuantizationMapFlagsNV object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_VkVideoEncodeRateLimitedQuantizationMapFlagBitsNV<Format>(static_cast<VkVideoEncodeRateLimitedQuantizationMapFlagBitsNV>(object), settings, type_name, var_name, indents, address);
+}
 
 //======================= Func Pointer Implementations ======================//
 
@@ -40989,6 +41191,47 @@ void dump_VkPhysicalDeviceLinearColorAttachmentFeaturesNV(const VkPhysicalDevice
     dump_end<Format>(settings, OutputConstruct::api_struct, indents);
 }
 template <ApiDumpFormat Format>
+void dump_VkPhysicalDeviceApplicationDriverStateFeaturesNV(const VkPhysicalDeviceApplicationDriverStateFeaturesNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, VkBool32>(object.applicationDriverState, settings, "VkBool32", "applicationDriverState", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkPhysicalDeviceApplicationDriverStatePropertiesNV(const VkPhysicalDeviceApplicationDriverStatePropertiesNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_single_array<Format>(object.driverStateCompatUUID, VK_UUID_SIZE, settings, "uint8_t[VK_UUID_SIZE]", "driverStateCompatUUID", "uint8_t", indents + (Format == ApiDumpFormat::Json ? 2 : 1), dump_type<Format, uint32_t>);
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkApplicationDriverStateRestoreInfoNV(const VkApplicationDriverStateRestoreInfoNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "const void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, size_t>(object.restoreDataSize, settings, "size_t", "restoreDataSize", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, const void*>(object.pRestoreData, settings, "const void*", "pRestoreData", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "const void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
 void dump_VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT(const VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
     dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
     dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
@@ -45840,6 +46083,147 @@ void dump_VkYcbcrImageMipmapsImageFormatPropertiesNV(const VkYcbcrImageMipmapsIm
     dump_end<Format>(settings, OutputConstruct::api_struct, indents);
 }
 template <ApiDumpFormat Format>
+void dump_VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV(const VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, VkBool32>(object.videoEncodeDownsampledPictures, settings, "VkBool32", "videoEncodeDownsampledPictures", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeDownsampledPicturesCapabilitiesNV(const VkVideoEncodeDownsampledPicturesCapabilitiesNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_VkVideoEncodeDownsampledPicturesCapabilityFlagsNV<Format>(object.flags, settings, "VkVideoEncodeDownsampledPicturesCapabilityFlagsNV", "flags", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_VkVideoEncodeDownsampledReferenceSourceFlagsNV<Format>(object.supportedReferenceSources, settings, "VkVideoEncodeDownsampledReferenceSourceFlagsNV", "supportedReferenceSources", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_VkExtent2D<Format>(object.minEncodeInputCodedExtent, settings, "VkExtent2D", "minEncodeInputCodedExtent", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_VkVideoEncodeDownsampleFactorFlagsNV<Format>(object.supportedDownsampleFactors, settings, "VkVideoEncodeDownsampleFactorFlagsNV", "supportedDownsampleFactors", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_VkVideoEncodeDownsampledPictureComponentFlagsNV<Format>(object.requiredComponents, settings, "VkVideoEncodeDownsampledPictureComponentFlagsNV", "requiredComponents", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_VkExtent2D<Format>(object.downsampledPictureGranularity, settings, "VkExtent2D", "downsampledPictureGranularity", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV(const VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, VkBool32>(object.prefersDownsampledPictures, settings, "VkBool32", "prefersDownsampledPictures", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_VkVideoEncodeDownsampledReferenceSourceFlagBitsNV<Format>(object.preferredReferenceSource, settings, "VkVideoEncodeDownsampledReferenceSourceFlagBitsNV", "preferredReferenceSource", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_VkVideoEncodeDownsampleFactorFlagsNV<Format>(object.usedDownsampleFactors, settings, "VkVideoEncodeDownsampleFactorFlagsNV", "usedDownsampleFactors", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeDownsampledPicturesInfoNV(const VkVideoEncodeDownsampledPicturesInfoNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "const void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_VkVideoEncodeDownsampleFactorFlagsNV<Format>(object.downsampleFactors, settings, "VkVideoEncodeDownsampleFactorFlagsNV", "downsampleFactors", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, uint32_t>(object.downsampledInputPictureCount, settings, "uint32_t", "downsampledInputPictureCount", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pointer_array<Format>(object.pDownsampledInputPictures, object.downsampledInputPictureCount, settings, "const VkVideoPictureResourceInfoKHR*", "pDownsampledInputPictures", "const VkVideoPictureResourceInfoKHR", indents + (Format == ApiDumpFormat::Json ? 2 : 1), dump_VkVideoPictureResourceInfoKHR<Format>);
+    dump_separate_members<Format>(settings);
+    dump_VkVideoEncodeDownsamplingFilterClassNV<Format>(object.filterClass, settings, "VkVideoEncodeDownsamplingFilterClassNV", "filterClass", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_VkVideoEncodeDownsampledReferenceSourceFlagBitsNV<Format>(object.referenceSource, settings, "VkVideoEncodeDownsampledReferenceSourceFlagBitsNV", "referenceSource", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_VkVideoEncodeDownsampledPictureComponentFlagsNV<Format>(object.components, settings, "VkVideoEncodeDownsampledPictureComponentFlagsNV", "components", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "const void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeDownsampledPicturesSessionCreateInfoNV(const VkVideoEncodeDownsampledPicturesSessionCreateInfoNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "const void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_VkVideoEncodeDownsampleFactorFlagsNV<Format>(object.downsampleFactors, settings, "VkVideoEncodeDownsampleFactorFlagsNV", "downsampleFactors", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "const void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeDownsampledPictureImageCreateInfoNV(const VkVideoEncodeDownsampledPictureImageCreateInfoNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "const void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_VkVideoEncodeDownsampleFactorFlagsNV<Format>(object.downsampleFactors, settings, "VkVideoEncodeDownsampleFactorFlagsNV", "downsampleFactors", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "const void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV(const VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, VkBool32>(object.videoEncodeRateLimitedQuantizationMap, settings, "VkBool32", "videoEncodeRateLimitedQuantizationMap", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV(const VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_VkVideoEncodeRateLimitedQuantizationMapFlagsNV<Format>(object.rateLimitedDeltaFlags, settings, "VkVideoEncodeRateLimitedQuantizationMapFlagsNV", "rateLimitedDeltaFlags", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
+void dump_VkVideoEncodeRateLimitedQuantizationMapInfoNV(const VkVideoEncodeRateLimitedQuantizationMapInfoNV& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
+    dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
+    dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_pNext<Format>(object.pNext, settings, "const void*", "pNext", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    dump_separate_members<Format>(settings);
+    dump_type<Format, VkBool32>(object.rateLimited, settings, "VkBool32", "rateLimited", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
+    if constexpr (Format == ApiDumpFormat::Text) {
+        dump_pNext_trampoline<ApiDumpFormat::Text>(object.pNext, settings, "const void*", "void", indents < 2 ? indents + 1 : indents);
+    }
+    dump_end<Format>(settings, OutputConstruct::api_struct, indents);
+}
+template <ApiDumpFormat Format>
 void dump_VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE(const VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE& object, const ApiDumpSettings& settings, const char* type_name, const char* var_name, int indents, const void* address = nullptr) {
     dump_start<Format>(settings, OutputConstruct::api_struct, type_name, var_name, indents, address);
     dump_VkStructureType<Format>(object.sType, settings, "VkStructureType", "sType", indents + (Format == ApiDumpFormat::Json ? 2 : 1));
@@ -50361,6 +50745,18 @@ void dump_pNext_struct_name(const void* object, const ApiDumpSettings& settings,
             dump_string<Format>(settings, "VkPhysicalDeviceLinearColorAttachmentFeaturesNV");
             break;
 
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_APPLICATION_DRIVER_STATE_FEATURES_NV:
+            dump_string<Format>(settings, "VkPhysicalDeviceApplicationDriverStateFeaturesNV");
+            break;
+
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_APPLICATION_DRIVER_STATE_PROPERTIES_NV:
+            dump_string<Format>(settings, "VkPhysicalDeviceApplicationDriverStatePropertiesNV");
+            break;
+
+        case VK_STRUCTURE_TYPE_APPLICATION_DRIVER_STATE_RESTORE_INFO_NV:
+            dump_string<Format>(settings, "VkApplicationDriverStateRestoreInfoNV");
+            break;
+
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_COMPRESSION_CONTROL_SWAPCHAIN_FEATURES_EXT:
             dump_string<Format>(settings, "VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT");
             break;
@@ -51471,6 +51867,42 @@ void dump_pNext_struct_name(const void* object, const ApiDumpSettings& settings,
 
         case VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV:
             dump_string<Format>(settings, "VkYcbcrImageMipmapsImageFormatPropertiesNV");
+            break;
+
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_FEATURES_NV:
+            dump_string<Format>(settings, "VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV");
+            break;
+
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITIES_NV:
+            dump_string<Format>(settings, "VkVideoEncodeDownsampledPicturesCapabilitiesNV");
+            break;
+
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUALITY_LEVEL_DOWNSAMPLED_PICTURES_PROPERTIES_NV:
+            dump_string<Format>(settings, "VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV");
+            break;
+
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_INFO_NV:
+            dump_string<Format>(settings, "VkVideoEncodeDownsampledPicturesInfoNV");
+            break;
+
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_SESSION_CREATE_INFO_NV:
+            dump_string<Format>(settings, "VkVideoEncodeDownsampledPicturesSessionCreateInfoNV");
+            break;
+
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURE_IMAGE_CREATE_INFO_NV:
+            dump_string<Format>(settings, "VkVideoEncodeDownsampledPictureImageCreateInfoNV");
+            break;
+
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_FEATURES_NV:
+            dump_string<Format>(settings, "VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV");
+            break;
+
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_CAPABILITIES_NV:
+            dump_string<Format>(settings, "VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV");
+            break;
+
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_INFO_NV:
+            dump_string<Format>(settings, "VkVideoEncodeRateLimitedQuantizationMapInfoNV");
             break;
 
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE:
@@ -55521,6 +55953,18 @@ void dump_pNext_trampoline(const void* object, const ApiDumpSettings& settings, 
             dump_VkPhysicalDeviceLinearColorAttachmentFeaturesNV<Format>(*reinterpret_cast<const VkPhysicalDeviceLinearColorAttachmentFeaturesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceLinearColorAttachmentFeaturesNV*" : "VkPhysicalDeviceLinearColorAttachmentFeaturesNV"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceLinearColorAttachmentFeaturesNV*>(object));
             break;
 
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_APPLICATION_DRIVER_STATE_FEATURES_NV:
+            dump_VkPhysicalDeviceApplicationDriverStateFeaturesNV<Format>(*reinterpret_cast<const VkPhysicalDeviceApplicationDriverStateFeaturesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceApplicationDriverStateFeaturesNV*" : "VkPhysicalDeviceApplicationDriverStateFeaturesNV"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceApplicationDriverStateFeaturesNV*>(object));
+            break;
+
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_APPLICATION_DRIVER_STATE_PROPERTIES_NV:
+            dump_VkPhysicalDeviceApplicationDriverStatePropertiesNV<Format>(*reinterpret_cast<const VkPhysicalDeviceApplicationDriverStatePropertiesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceApplicationDriverStatePropertiesNV*" : "VkPhysicalDeviceApplicationDriverStatePropertiesNV"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceApplicationDriverStatePropertiesNV*>(object));
+            break;
+
+        case VK_STRUCTURE_TYPE_APPLICATION_DRIVER_STATE_RESTORE_INFO_NV:
+            dump_VkApplicationDriverStateRestoreInfoNV<Format>(*reinterpret_cast<const VkApplicationDriverStateRestoreInfoNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkApplicationDriverStateRestoreInfoNV*" : "VkApplicationDriverStateRestoreInfoNV"), "pNext", indents, reinterpret_cast<const VkApplicationDriverStateRestoreInfoNV*>(object));
+            break;
+
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_COMPRESSION_CONTROL_SWAPCHAIN_FEATURES_EXT:
             dump_VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT<Format>(*reinterpret_cast<const VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT*" : "VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT*>(object));
             break;
@@ -56631,6 +57075,42 @@ void dump_pNext_trampoline(const void* object, const ApiDumpSettings& settings, 
 
         case VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV:
             dump_VkYcbcrImageMipmapsImageFormatPropertiesNV<Format>(*reinterpret_cast<const VkYcbcrImageMipmapsImageFormatPropertiesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkYcbcrImageMipmapsImageFormatPropertiesNV*" : "VkYcbcrImageMipmapsImageFormatPropertiesNV"), "pNext", indents, reinterpret_cast<const VkYcbcrImageMipmapsImageFormatPropertiesNV*>(object));
+            break;
+
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_FEATURES_NV:
+            dump_VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV<Format>(*reinterpret_cast<const VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV*" : "VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV*>(object));
+            break;
+
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITIES_NV:
+            dump_VkVideoEncodeDownsampledPicturesCapabilitiesNV<Format>(*reinterpret_cast<const VkVideoEncodeDownsampledPicturesCapabilitiesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkVideoEncodeDownsampledPicturesCapabilitiesNV*" : "VkVideoEncodeDownsampledPicturesCapabilitiesNV"), "pNext", indents, reinterpret_cast<const VkVideoEncodeDownsampledPicturesCapabilitiesNV*>(object));
+            break;
+
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUALITY_LEVEL_DOWNSAMPLED_PICTURES_PROPERTIES_NV:
+            dump_VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV<Format>(*reinterpret_cast<const VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV*" : "VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV"), "pNext", indents, reinterpret_cast<const VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV*>(object));
+            break;
+
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_INFO_NV:
+            dump_VkVideoEncodeDownsampledPicturesInfoNV<Format>(*reinterpret_cast<const VkVideoEncodeDownsampledPicturesInfoNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkVideoEncodeDownsampledPicturesInfoNV*" : "VkVideoEncodeDownsampledPicturesInfoNV"), "pNext", indents, reinterpret_cast<const VkVideoEncodeDownsampledPicturesInfoNV*>(object));
+            break;
+
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_SESSION_CREATE_INFO_NV:
+            dump_VkVideoEncodeDownsampledPicturesSessionCreateInfoNV<Format>(*reinterpret_cast<const VkVideoEncodeDownsampledPicturesSessionCreateInfoNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkVideoEncodeDownsampledPicturesSessionCreateInfoNV*" : "VkVideoEncodeDownsampledPicturesSessionCreateInfoNV"), "pNext", indents, reinterpret_cast<const VkVideoEncodeDownsampledPicturesSessionCreateInfoNV*>(object));
+            break;
+
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURE_IMAGE_CREATE_INFO_NV:
+            dump_VkVideoEncodeDownsampledPictureImageCreateInfoNV<Format>(*reinterpret_cast<const VkVideoEncodeDownsampledPictureImageCreateInfoNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkVideoEncodeDownsampledPictureImageCreateInfoNV*" : "VkVideoEncodeDownsampledPictureImageCreateInfoNV"), "pNext", indents, reinterpret_cast<const VkVideoEncodeDownsampledPictureImageCreateInfoNV*>(object));
+            break;
+
+        case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_FEATURES_NV:
+            dump_VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV<Format>(*reinterpret_cast<const VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV*" : "VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV"), "pNext", indents, reinterpret_cast<const VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV*>(object));
+            break;
+
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_CAPABILITIES_NV:
+            dump_VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV<Format>(*reinterpret_cast<const VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV*" : "VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV"), "pNext", indents, reinterpret_cast<const VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV*>(object));
+            break;
+
+        case VK_STRUCTURE_TYPE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_INFO_NV:
+            dump_VkVideoEncodeRateLimitedQuantizationMapInfoNV<Format>(*reinterpret_cast<const VkVideoEncodeRateLimitedQuantizationMapInfoNV*>(object), settings, (Format == ApiDumpFormat::Json ? "VkVideoEncodeRateLimitedQuantizationMapInfoNV*" : "VkVideoEncodeRateLimitedQuantizationMapInfoNV"), "pNext", indents, reinterpret_cast<const VkVideoEncodeRateLimitedQuantizationMapInfoNV*>(object));
             break;
 
         case VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE:
@@ -67698,6 +68178,34 @@ void dump_params_vkGetPipelineIndirectDeviceAddressNV(ApiDumpInstance& dump_inst
         dump_VkDevice<Format>(device, settings, "VkDevice", "device", (Format == ApiDumpFormat::Json ? 4 : 1));
         dump_separate_members<Format>(settings);
         dump_pointer<Format>(pInfo, settings, "const VkPipelineIndirectDeviceAddressInfoNV*", "pInfo", (Format == ApiDumpFormat::Json ? 4 : 1), dump_VkPipelineIndirectDeviceAddressInfoNV<Format>);
+        dump_post_params_formatting<Format>(settings);
+        flush(settings);
+    }
+}
+
+template <ApiDumpFormat Format>
+void dump_params_vkGetApplicationDriverStateDataNV(ApiDumpInstance& dump_inst, VkPhysicalDevice physicalDevice, size_t* pDataSize, void* pData) {
+    const ApiDumpSettings& settings(dump_inst.settings());
+    if (settings.showParams()) {
+        dump_pre_params_formatting<Format>(settings);
+        dump_VkPhysicalDevice<Format>(physicalDevice, settings, "VkPhysicalDevice", "physicalDevice", (Format == ApiDumpFormat::Json ? 4 : 1));
+        dump_separate_members<Format>(settings);
+        dump_pointer<Format>(pDataSize, settings, "size_t*", "pDataSize", (Format == ApiDumpFormat::Json ? 4 : 1), dump_type<Format, size_t>);
+        dump_separate_members<Format>(settings);
+        dump_type<Format, void*>(pData, settings, "void*", "pData", (Format == ApiDumpFormat::Json ? 4 : 1));
+        dump_post_params_formatting<Format>(settings);
+        flush(settings);
+    }
+}
+
+template <ApiDumpFormat Format>
+void dump_params_vkRestoreApplicationDriverStateNV(ApiDumpInstance& dump_inst, VkPhysicalDevice physicalDevice, const VkApplicationDriverStateRestoreInfoNV* pRestoreInfo) {
+    const ApiDumpSettings& settings(dump_inst.settings());
+    if (settings.showParams()) {
+        dump_pre_params_formatting<Format>(settings);
+        dump_VkPhysicalDevice<Format>(physicalDevice, settings, "VkPhysicalDevice", "physicalDevice", (Format == ApiDumpFormat::Json ? 4 : 1));
+        dump_separate_members<Format>(settings);
+        dump_pointer<Format>(pRestoreInfo, settings, "const VkApplicationDriverStateRestoreInfoNV*", "pRestoreInfo", (Format == ApiDumpFormat::Json ? 4 : 1), dump_VkApplicationDriverStateRestoreInfoNV<Format>);
         dump_post_params_formatting<Format>(settings);
         flush(settings);
     }
