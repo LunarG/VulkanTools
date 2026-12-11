@@ -33,6 +33,7 @@
 #include "../vkconfig_core/configurator_signal.h"
 #include "../vkconfig_core/executable_manager.h"
 #include "../vkconfig_core/vulkan_util.h"
+#include "../vkconfig_core/type_platform.h"
 
 QtMessageHandler originalHandler = nullptr;
 
@@ -102,7 +103,12 @@ int main(int argc, char* argv[]) {
     }
 
     if (vulkan_info.physicalDevices.empty()) {
-        fprintf(stderr, "%s: [ERROR] Cannot find any Vulkan Physical Devices.", VKCONFIG_SHORT_NAME);
+        fprintf(stderr, "%s: [ERROR] Cannot find any Vulkan Physical Devices. Please install a Vulkan driver.", VKCONFIG_SHORT_NAME);
+        if (VKC_PLATFORM == PLATFORM_MACOS) {
+            fprintf(stderr,
+                    "\n%s: On macOS, %s requires the Vulkan SDK to be installed with \"System Global Installation\" checked.",
+                    VKCONFIG_SHORT_NAME, VKCONFIG_NAME);
+        }
         return -1;
     }
 
