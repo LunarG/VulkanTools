@@ -37,3 +37,5 @@ out64/*
 .cache
 .DS_Store
 /vkconfig_core/test/tmp
+# Copied from Vulkan-Utility-Libraries when configuring CMake
+/vkconfig_core/layers/layers_schema.json
