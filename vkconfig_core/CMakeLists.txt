@@ -23,6 +23,20 @@ file(GLOB FILES_HEADER ./*.h)
 file(GLOB FILES_CONFIGURATIONS ./configurations/3.0.0/*.json)
 source_group("Configurations Files" FILES ${FILES_CONFIGURATIONS})
 
+# The layer manifest schema is maintained by Vulkan-Utility-Libraries. It is copied into the source tree, where the Qt
+# resource files and the qmake project expect it. The copy is ignored by git. configure_file() copies it again when the
+# Vulkan-Utility-Libraries schema changes.
+# Vulkan-Utility-Libraries installs it in <prefix>/share/vulkan, its package config is in <prefix>/lib/cmake/<name> or
+# <prefix>/lib/<multiarch>/cmake/<name>.
+find_file(VUL_LAYERS_SCHEMA layers_settings_schema.json
+    HINTS "${VulkanUtilityLibraries_DIR}/../../../share/vulkan" "${VulkanUtilityLibraries_DIR}/../../../../share/vulkan"
+    PATH_SUFFIXES share/vulkan
+    NO_CACHE)
+if(NOT VUL_LAYERS_SCHEMA)
+    message(FATAL_ERROR "Vulkan-Utility-Libraries layer manifest schema 'layers_settings_schema.json' not found")
+endif()
+configure_file("${VUL_LAYERS_SCHEMA}" "${CMAKE_CURRENT_SOURCE_DIR}/layers/layers_schema.json" COPYONLY)
+
 file(GLOB FILES_LAYERS_SCHEMA ./layers/layers_schema.json)
 source_group("Schema Files" FILES ${FILES_LAYERS_SCHEMA})
 

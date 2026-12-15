@@ -13,6 +13,8 @@ Furthermore:
 
 It requires *[Qt 5](https://www.qt.io/download)* to be install and *Qt* `bin` directory to be added to the `PATH` environment variable. *Vulkan Configurator* is built as part of the [VulkanTools](https://github.com/LunarG/VulkanTools/blob/main/BUILD.md) using *CMake* build system or alternatively with `vkconfig.pro` using Qt Creator.
 
+The layer manifest JSON schema used to validate layer manifests is maintained in [Vulkan-Utility-Libraries](https://github.com/KhronosGroup/Vulkan-Utility-Libraries/blob/main/docs/layers_settings_schema.json). Configuring the *CMake* build copies it to `vkconfig_core/layers/layers_schema.json`, which is ignored by git. When building with `vkconfig.pro`, configure the *CMake* build at least once first.
+
 --------------
 ## How to run Vulkan Configurator Unit Tests
 
