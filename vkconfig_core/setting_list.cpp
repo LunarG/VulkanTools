@@ -21,8 +21,10 @@
 #include "setting_list.h"
 #include "json.h"
 #include "layer.h"
+#include "type_platform.h"
 
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 
@@ -38,32 +40,42 @@ static QString ReadAll(const std::string& path) {
     return json_text;
 }
 
-void LoadVUIDs(std::vector<NumberOrString>& value) {
+// validusage.json is provided by the Vulkan SDK or by a system-wide installation of the Vulkan-Headers registry
+static std::string FindValidUsagePath() {
+    std::vector<std::string> candidates;
+
     const std::string vulkan_sdk_path(qgetenv("VULKAN_SDK").toStdString());
-    const std::string path = vulkan_sdk_path.empty() ? "/usr" : vulkan_sdk_path;
-
-    QString json_text;
-
-    if (!vulkan_sdk_path.empty() && json_text.isEmpty()) {
-        json_text = ReadAll(vulkan_sdk_path + "/share/vulkan/registry/validusage.json");
+    if (!vulkan_sdk_path.empty()) {
+        candidates.push_back(vulkan_sdk_path + "/share/vulkan/registry/validusage.json");
     }
+
+    if (VKC_ENV == VKC_ENV_UNIX) {
+        candidates.push_back("/usr/local/share/vulkan/registry/validusage.json");
+        candidates.push_back("/usr/share/vulkan/registry/validusage.json");
+    }
+
+    for (std::size_t i = 0, n = candidates.size(); i < n; ++i) {
+        if (QFileInfo::exists(candidates[i].c_str())) {
+            return candidates[i];
+        }
+    }
+
+    return std::string();
+}
+
+static std::vector<NumberOrString> ParseVUIDs(const QString& json_text) {
+    std::vector<NumberOrString> vuids;
 
     if (json_text.isEmpty()) {
-        json_text = ReadAll(":/vkconfig/validusage.json");
+        return vuids;
     }
 
-    if (json_text.isEmpty()) {
-        return;
-    }
-
-    // Convert the text to a JSON document & validate it.
-    // It does need to be a valid json formatted file.
     QJsonParseError json_parse_error;
     const QJsonDocument& json_document = QJsonDocument::fromJson(json_text.toUtf8(), &json_parse_error);
 
     const QJsonObject& json_root_object = json_document.object();
     if (json_root_object.value("validation") == QJsonValue::Undefined) {
-        return;
+        return vuids;
     }
 
     const QJsonObject& json_validation_object = json_root_object.value("validation").toObject();
@@ -86,10 +98,27 @@ void LoadVUIDs(std::vector<NumberOrString>& value) {
 
                 NumberOrString data;
                 data.key = vuid_value.toStdString();
-                value.push_back(data);
+                vuids.push_back(data);
             }
         }
     }
+
+    return vuids;
+}
+
+void LoadVUIDs(std::vector<NumberOrString>& value) {
+    // validusage.json is ~16 MB and used to be parsed each time the validation layer manifest was loaded. Parse it once
+    // and parse it again only when it is found at another location. Layers are loaded on the main thread only.
+    static std::string cached_path;
+    static std::vector<NumberOrString> cached_vuids;
+
+    const std::string& path = FindValidUsagePath();
+    if (path != cached_path) {
+        cached_path = path;
+        cached_vuids = path.empty() ? std::vector<NumberOrString>() : ParseVUIDs(ReadAll(path));
+    }
+
+    value.insert(value.end(), cached_vuids.begin(), cached_vuids.end());
 }
 
 // SettingMetaList

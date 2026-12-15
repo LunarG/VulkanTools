@@ -20,6 +20,14 @@
 
 #include "../setting_list.h"
 #include "../layer.h"
+#include "../type_platform.h"
+
+#include <QTemporaryDir>
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QJsonDocument>
 
 #include <gtest/gtest.h>
 
@@ -95,11 +103,75 @@ TEST(test_setting_type_list, value) {
 
 void LoadVUIDs(std::vector<NumberOrString>& value);
 
+// Creates <sdk>/share/vulkan/registry/validusage.json listing the given VUIDs
+static void CreateValidUsage(const QTemporaryDir& sdk_dir, const std::vector<std::string>& vuids) {
+    QJsonArray json_vuids;
+    for (std::size_t i = 0, n = vuids.size(); i < n; ++i) {
+        QJsonObject json_vuid;
+        json_vuid.insert("vuid", vuids[i].c_str());
+        json_vuid.insert("text", "");
+        json_vuids.append(json_vuid);
+    }
+
+    QJsonObject json_command;
+    json_command.insert("core", json_vuids);
+
+    QJsonObject json_validation;
+    json_validation.insert("vkCreateInstance", json_command);
+
+    QJsonObject json_root;
+    json_root.insert("validation", json_validation);
+
+    const QString registry_dir = sdk_dir.filePath("share/vulkan/registry");
+    ASSERT_TRUE(QDir().mkpath(registry_dir));
+
+    QFile file(registry_dir + "/validusage.json");
+    ASSERT_TRUE(file.open(QIODevice::WriteOnly | QIODevice::Text));
+    file.write(QJsonDocument(json_root).toJson());
+}
+
 TEST(test_setting_type_list, validation_list) {
+    QTemporaryDir sdk_dir;
+    ASSERT_TRUE(sdk_dir.isValid());
+    CreateValidUsage(sdk_dir, {"VUID-A", "VUID-B", "VUID-C"});
+    qputenv("VULKAN_SDK", sdk_dir.path().toUtf8());
+
     std::vector<NumberOrString> list;
     LoadVUIDs(list);
 
-    EXPECT_TRUE(!list.empty());
+    ASSERT_EQ(3, list.size());
+    EXPECT_STREQ("VUID-A", list[0].key.c_str());
+    EXPECT_STREQ("VUID-C", list[2].key.c_str());
+
+    // Loaded again from the cache, appended to the existing values
+    LoadVUIDs(list);
+    EXPECT_EQ(6, list.size());
+
+    qunsetenv("VULKAN_SDK");
+}
+
+TEST(test_setting_type_list, validation_list_other_sdk) {
+    QTemporaryDir sdk_dir_a;
+    ASSERT_TRUE(sdk_dir_a.isValid());
+    CreateValidUsage(sdk_dir_a, {"VUID-A", "VUID-B"});
+
+    QTemporaryDir sdk_dir_b;
+    ASSERT_TRUE(sdk_dir_b.isValid());
+    CreateValidUsage(sdk_dir_b, {"VUID-X"});
+
+    qputenv("VULKAN_SDK", sdk_dir_a.path().toUtf8());
+    std::vector<NumberOrString> list_a;
+    LoadVUIDs(list_a);
+    EXPECT_EQ(2, list_a.size());
+
+    // The cache is not used when validusage.json is found at another location
+    qputenv("VULKAN_SDK", sdk_dir_b.path().toUtf8());
+    std::vector<NumberOrString> list_b;
+    LoadVUIDs(list_b);
+    ASSERT_EQ(1, list_b.size());
+    EXPECT_STREQ("VUID-X", list_b[0].key.c_str());
+
+    qunsetenv("VULKAN_SDK");
 }
 
 TEST(test_setting_type_list, validation_list_no_sdk) {
@@ -108,5 +180,8 @@ TEST(test_setting_type_list, validation_list_no_sdk) {
     std::vector<NumberOrString> list;
     LoadVUIDs(list);
 
-    EXPECT_TRUE(!list.empty());
+    // Without the Vulkan SDK, only a system-wide Vulkan-Headers registry provides validusage.json
+    if (VKC_ENV == VKC_ENV_WIN32) {
+        EXPECT_TRUE(list.empty());
+    }
 }
