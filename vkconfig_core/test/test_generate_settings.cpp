@@ -32,13 +32,17 @@
 
 #include <gtest/gtest.h>
 
+#include <QDir>
+
 #include <vector>
 #include <array>
+
+// The generated files are written in the test sandbox, which is the current directory, see test_main.cpp
 
 LayerSettings layer_settings;
 
 Configurator& GetTestConfigurator() {
-    Path path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    Path path(QDir::currentPath().toStdString() + "/tmp");
     path.Create();
 
     Configurator& configurator = Configurator::Get();
@@ -67,11 +71,11 @@ TEST(test_settings, init) {
 }
 
 TEST(test_settings, config_generate_html) {
-    const std::string path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    const std::string path(QDir::currentPath().toStdString() + "/tmp");
 
-    static char* argv[] = {(char*)"vkconfig",     (char*)"settings",  // Generate settings files
-                           (char*)"--generate",   (char*)"html",      // Type of settings file
-                           (char*)"--output-dir", (char*)path.c_str()};
+    char* argv[] = {(char*)"vkconfig",     (char*)"settings",  // Generate settings files
+                    (char*)"--generate",   (char*)"html",      // Type of settings file
+                    (char*)"--output-dir", (char*)path.c_str()};
     int argc = static_cast<int>(std::size(argv));
 
     CommandLine command_line(argc, argv);
@@ -86,12 +90,12 @@ TEST(test_settings, config_generate_html) {
 }
 
 TEST(test_settings, layer_generate_html) {
-    const std::string path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    const std::string path(QDir::currentPath().toStdString() + "/tmp");
 
-    static char* argv[] = {(char*)"vkconfig",     (char*)"settings",                         // Generate settings files
-                           (char*)"--generate",   (char*)"html",                             // Type of settings file
-                           (char*)"--layer",      (char*)"VK_LAYER_LUNARG_reference_1_2_1",  // Only for a specific layer
-                           (char*)"--output-dir", (char*)path.c_str()};
+    char* argv[] = {(char*)"vkconfig",     (char*)"settings",                         // Generate settings files
+                    (char*)"--generate",   (char*)"html",                             // Type of settings file
+                    (char*)"--layer",      (char*)"VK_LAYER_LUNARG_reference_1_2_1",  // Only for a specific layer
+                    (char*)"--output-dir", (char*)path.c_str()};
     int argc = static_cast<int>(std::size(argv));
 
     CommandLine command_line(argc, argv);
@@ -106,11 +110,11 @@ TEST(test_settings, layer_generate_html) {
 }
 
 TEST(test_settings, config_generate_markdown) {
-    const std::string path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    const std::string path(QDir::currentPath().toStdString() + "/tmp");
 
-    static char* argv[] = {(char*)"vkconfig",     (char*)"settings",  // Generate settings files
-                           (char*)"--generate",   (char*)"markdown",  // Type of settings file
-                           (char*)"--output-dir", (char*)path.c_str()};
+    char* argv[] = {(char*)"vkconfig",     (char*)"settings",  // Generate settings files
+                    (char*)"--generate",   (char*)"markdown",  // Type of settings file
+                    (char*)"--output-dir", (char*)path.c_str()};
     int argc = static_cast<int>(std::size(argv));
 
     CommandLine command_line(argc, argv);
@@ -125,12 +129,12 @@ TEST(test_settings, config_generate_markdown) {
 }
 
 TEST(test_settings, layer_generate_markdown) {
-    const std::string path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    const std::string path(QDir::currentPath().toStdString() + "/tmp");
 
-    static char* argv[] = {(char*)"vkconfig",     (char*)"settings",                         // Generate settings files
-                           (char*)"--generate",   (char*)"markdown",                         // Type of settings file
-                           (char*)"--layer",      (char*)"VK_LAYER_LUNARG_reference_1_2_1",  // Only for a specific layer
-                           (char*)"--output-dir", (char*)path.c_str()};
+    char* argv[] = {(char*)"vkconfig",     (char*)"settings",                         // Generate settings files
+                    (char*)"--generate",   (char*)"markdown",                         // Type of settings file
+                    (char*)"--layer",      (char*)"VK_LAYER_LUNARG_reference_1_2_1",  // Only for a specific layer
+                    (char*)"--output-dir", (char*)path.c_str()};
     int argc = static_cast<int>(std::size(argv));
 
     CommandLine command_line(argc, argv);
@@ -145,11 +149,11 @@ TEST(test_settings, layer_generate_markdown) {
 }
 
 TEST(test_settings, config_generate_txt) {
-    const std::string path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    const std::string path(QDir::currentPath().toStdString() + "/tmp");
 
-    static char* argv[] = {(char*)"vkconfig",     (char*)"settings",  // Generate settings files
-                           (char*)"--generate",   (char*)"txt",       // Type of settings file
-                           (char*)"--output-dir", (char*)path.c_str()};
+    char* argv[] = {(char*)"vkconfig",     (char*)"settings",  // Generate settings files
+                    (char*)"--generate",   (char*)"txt",       // Type of settings file
+                    (char*)"--output-dir", (char*)path.c_str()};
     int argc = static_cast<int>(std::size(argv));
 
     CommandLine command_line(argc, argv);
@@ -164,12 +168,12 @@ TEST(test_settings, config_generate_txt) {
 }
 
 TEST(test_settings, layer_generate_txt) {
-    const std::string path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    const std::string path(QDir::currentPath().toStdString() + "/tmp");
 
-    static char* argv[] = {(char*)"vkconfig",     (char*)"settings",                         // Generate settings files
-                           (char*)"--generate",   (char*)"txt",                              // Type of settings file
-                           (char*)"--layer",      (char*)"VK_LAYER_LUNARG_reference_1_2_1",  // Only for a specific layer
-                           (char*)"--output-dir", (char*)path.c_str()};
+    char* argv[] = {(char*)"vkconfig",     (char*)"settings",                         // Generate settings files
+                    (char*)"--generate",   (char*)"txt",                              // Type of settings file
+                    (char*)"--layer",      (char*)"VK_LAYER_LUNARG_reference_1_2_1",  // Only for a specific layer
+                    (char*)"--output-dir", (char*)path.c_str()};
     int argc = static_cast<int>(std::size(argv));
 
     CommandLine command_line(argc, argv);
@@ -178,17 +182,17 @@ TEST(test_settings, layer_generate_txt) {
     int result = ::generate_settings(configurator, command_line);
     EXPECT_EQ(result, 0);
 
-    std::string data_generated = ::Read(path + "/vk_layer_settings.txt");
-    std::string data_reference = ::Read(":/test/generated/vk_layer_settings.txt");
+    std::string data_generated = ::Read(path + "/VK_LAYER_LUNARG_reference_1_2_1.txt");
+    std::string data_reference = ::Read(":/test/generated/VK_LAYER_LUNARG_reference_1_2_1.txt");
     EXPECT_STREQ(data_reference.c_str(), data_generated.c_str());
 }
 
 TEST(test_settings, config_generate_bash) {
-    const std::string path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    const std::string path(QDir::currentPath().toStdString() + "/tmp");
 
-    static char* argv[] = {(char*)"vkconfig",     (char*)"settings",  // Generate settings files
-                           (char*)"--generate",   (char*)"bash",      // Type of settings file
-                           (char*)"--output-dir", (char*)path.c_str()};
+    char* argv[] = {(char*)"vkconfig",     (char*)"settings",  // Generate settings files
+                    (char*)"--generate",   (char*)"bash",      // Type of settings file
+                    (char*)"--output-dir", (char*)path.c_str()};
     int argc = static_cast<int>(std::size(argv));
 
     CommandLine command_line(argc, argv);
@@ -203,12 +207,12 @@ TEST(test_settings, config_generate_bash) {
 }
 
 TEST(test_settings, layer_generate_bash) {
-    const std::string path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    const std::string path(QDir::currentPath().toStdString() + "/tmp");
 
-    static char* argv[] = {(char*)"vkconfig",     (char*)"settings",                         // Generate settings files
-                           (char*)"--generate",   (char*)"bash",                             // Type of settings file
-                           (char*)"--layer",      (char*)"VK_LAYER_LUNARG_reference_1_2_1",  // Only for a specific layer
-                           (char*)"--output-dir", (char*)path.c_str()};
+    char* argv[] = {(char*)"vkconfig",     (char*)"settings",                         // Generate settings files
+                    (char*)"--generate",   (char*)"bash",                             // Type of settings file
+                    (char*)"--layer",      (char*)"VK_LAYER_LUNARG_reference_1_2_1",  // Only for a specific layer
+                    (char*)"--output-dir", (char*)path.c_str()};
     int argc = static_cast<int>(std::size(argv));
 
     CommandLine command_line(argc, argv);
@@ -223,11 +227,11 @@ TEST(test_settings, layer_generate_bash) {
 }
 
 TEST(test_settings, config_generate_cmd) {
-    const std::string path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    const std::string path(QDir::currentPath().toStdString() + "/tmp");
 
-    static char* argv[] = {(char*)"vkconfig",     (char*)"settings",  // Generate settings files
-                           (char*)"--generate",   (char*)"bat",       // Type of settings file
-                           (char*)"--output-dir", (char*)path.c_str()};
+    char* argv[] = {(char*)"vkconfig",     (char*)"settings",  // Generate settings files
+                    (char*)"--generate",   (char*)"bat",       // Type of settings file
+                    (char*)"--output-dir", (char*)path.c_str()};
     int argc = static_cast<int>(std::size(argv));
 
     CommandLine command_line(argc, argv);
@@ -242,12 +246,12 @@ TEST(test_settings, config_generate_cmd) {
 }
 
 TEST(test_settings, layer_generate_cmd) {
-    const std::string path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    const std::string path(QDir::currentPath().toStdString() + "/tmp");
 
-    static char* argv[] = {(char*)"vkconfig",     (char*)"settings",                         // Generate a settings file
-                           (char*)"--generate",   (char*)"bat",                              // Type of settings file
-                           (char*)"--layer",      (char*)"VK_LAYER_LUNARG_reference_1_2_1",  // Only for a specific layer
-                           (char*)"--output-dir", (char*)path.c_str()};
+    char* argv[] = {(char*)"vkconfig",     (char*)"settings",                         // Generate a settings file
+                    (char*)"--generate",   (char*)"bat",                              // Type of settings file
+                    (char*)"--layer",      (char*)"VK_LAYER_LUNARG_reference_1_2_1",  // Only for a specific layer
+                    (char*)"--output-dir", (char*)path.c_str()};
     int argc = static_cast<int>(std::size(argv));
 
     CommandLine command_line(argc, argv);
@@ -262,11 +266,11 @@ TEST(test_settings, layer_generate_cmd) {
 }
 
 TEST(test_settings, config_generate_vulkan_h) {
-    const std::string path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    const std::string path(QDir::currentPath().toStdString() + "/tmp");
 
-    static char* argv[] = {(char*)"vkconfig",     (char*)"settings",  // Generate a settings file
-                           (char*)"--generate",   (char*)"hpp",       // Type of settings file
-                           (char*)"--output-dir", (char*)path.c_str(), (char*)"--output", (char*)"vulkan_layer_settings.code"};
+    char* argv[] = {(char*)"vkconfig",     (char*)"settings",  // Generate a settings file
+                    (char*)"--generate",   (char*)"hpp",       // Type of settings file
+                    (char*)"--output-dir", (char*)path.c_str(), (char*)"--output", (char*)"vulkan_layer_settings.code"};
     int argc = static_cast<int>(std::size(argv));
 
     CommandLine command_line(argc, argv);
@@ -281,13 +285,13 @@ TEST(test_settings, config_generate_vulkan_h) {
 }
 
 TEST(test_settings, layer_generate_vulkan_h) {
-    const std::string path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    const std::string path(QDir::currentPath().toStdString() + "/tmp");
 
-    static char* argv[] = {(char*)"vkconfig",     (char*)"settings",                         // Generate a settings file
-                           (char*)"--generate",   (char*)"hpp",                              // Type of settings file
-                           (char*)"--layer",      (char*)"VK_LAYER_LUNARG_reference_1_2_1",  // Only for a specific layer
-                           (char*)"--output-dir", (char*)path.c_str(),
-                           (char*)"--output",     (char*)"VK_LAYER_LUNARG_reference_1_2_1.vulkan_h_code"};
+    char* argv[] = {(char*)"vkconfig",     (char*)"settings",                         // Generate a settings file
+                    (char*)"--generate",   (char*)"hpp",                              // Type of settings file
+                    (char*)"--layer",      (char*)"VK_LAYER_LUNARG_reference_1_2_1",  // Only for a specific layer
+                    (char*)"--output-dir", (char*)path.c_str(),
+                    (char*)"--output",     (char*)"VK_LAYER_LUNARG_reference_1_2_1.vulkan_h_code"};
     int argc = static_cast<int>(std::size(argv));
 
     CommandLine command_line(argc, argv);
@@ -302,11 +306,11 @@ TEST(test_settings, layer_generate_vulkan_h) {
 }
 
 TEST(test_settings, config_generate_vulkan_hpp) {
-    const std::string path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    const std::string path(QDir::currentPath().toStdString() + "/tmp");
 
-    static char* argv[] = {(char*)"vkconfig",     (char*)"settings",  // Generate a settings file
-                           (char*)"--generate",   (char*)"hxx",       // Type of settings file
-                           (char*)"--output-dir", (char*)path.c_str(), (char*)"--output", (char*)"vulkan_hpp_layer_settings.code"};
+    char* argv[] = {(char*)"vkconfig",     (char*)"settings",  // Generate a settings file
+                    (char*)"--generate",   (char*)"hxx",       // Type of settings file
+                    (char*)"--output-dir", (char*)path.c_str(), (char*)"--output", (char*)"vulkan_hpp_layer_settings.code"};
     int argc = static_cast<int>(std::size(argv));
 
     CommandLine command_line(argc, argv);
@@ -321,13 +325,13 @@ TEST(test_settings, config_generate_vulkan_hpp) {
 }
 
 TEST(test_settings, layer_generate_vulkan_hpp) {
-    const std::string path(std::string(CMAKE_CURRENT_SOURCE_DIR) + "/tmp");
+    const std::string path(QDir::currentPath().toStdString() + "/tmp");
 
-    static char* argv[] = {(char*)"vkconfig",     (char*)"settings",                         // Generate a settings file
-                           (char*)"--generate",   (char*)"hxx",                              // Type of settings file
-                           (char*)"--layer",      (char*)"VK_LAYER_LUNARG_reference_1_2_1",  // Only for a specific layer
-                           (char*)"--output-dir", (char*)path.c_str(),
-                           (char*)"--output",     (char*)"VK_LAYER_LUNARG_reference_1_2_1.vulkan_hpp_code"};
+    char* argv[] = {(char*)"vkconfig",     (char*)"settings",                         // Generate a settings file
+                    (char*)"--generate",   (char*)"hxx",                              // Type of settings file
+                    (char*)"--layer",      (char*)"VK_LAYER_LUNARG_reference_1_2_1",  // Only for a specific layer
+                    (char*)"--output-dir", (char*)path.c_str(),
+                    (char*)"--output",     (char*)"VK_LAYER_LUNARG_reference_1_2_1.vulkan_hpp_code"};
     int argc = static_cast<int>(std::size(argv));
 
     CommandLine command_line(argc, argv);

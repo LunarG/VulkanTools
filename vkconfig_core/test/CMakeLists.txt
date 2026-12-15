@@ -20,28 +20,52 @@ if (NOT DEFINED CMAKE_INSTALL_BINDIR)
     include(GNUInstallDirs)
 endif()
 
+# All the tests are built into a single executable. Linking against static Qt with debug info is expensive, so it is
+# done once rather than once per test file.
+set(TESTS_EXECUTABLE vkconfig_tests)
+
+file(GLOB FILES_LAYER_JSON ./layers/*.json)
+file(GLOB FILES_JSON ./*.json)
+file(GLOB FILES_TEXT ./*.txt)
+source_group("Test Files" FILES ${FILES_JSON} ${FILES_TEXT} ${FILES_LAYER_JSON})
+
+# test_main.cpp isolates each test from the user system and from the other tests
+add_executable(${TESTS_EXECUTABLE} test_main.cpp ${FILES_JSON} ${FILES_TEXT} resources.qrc)
+set_target_properties(${TESTS_EXECUTABLE} PROPERTIES FOLDER "vkconfig/tests")
+if(Qt6_FOUND)
+  target_link_libraries(${TESTS_EXECUTABLE} vkconfig-core Vulkan::LayerSettings GTest::gtest Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network)
+endif()
+
+if (RUN_ON_CI)
+    target_compile_definitions(${TESTS_EXECUTABLE} PRIVATE RUN_ON_CI)
+endif()
+
+# Each test file runs as its own ctest test by filtering on the gtest suites the file defines.
 function(vkConfigTest NAME)
-    set(TEST_FILE ./${NAME}.cpp)
+    set(TEST_FILE ${CMAKE_CURRENT_SOURCE_DIR}/${NAME}.cpp)
     set(TEST_NAME vkconfig_${NAME})
 
-    file(GLOB FILES_LAYER_JSON ./layers/*.json)
-    file(GLOB FILES_JSON ./*.json)
-    file(GLOB FILES_TEXT ./*.txt)
-    source_group("Test Files" FILES ${FILES_JSON} ${FILES_TEXT} ${FILES_LAYER_JSON})
+    target_sources(${TESTS_EXECUTABLE} PRIVATE ${TEST_FILE})
 
-    add_executable(${TEST_NAME} ${TEST_FILE} ${FILES_JSON} ${FILES_TEXT} resources.qrc)
-    set_target_properties(${TEST_NAME} PROPERTIES FOLDER "vkconfig/tests")
-    if(Qt6_FOUND)
-      target_link_libraries(${TEST_NAME} vkconfig-core Vulkan::LayerSettings GTest::gtest_main Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network)
+    # Re-run CMake when a test file changes, so that a new suite is never left out of the filter
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${TEST_FILE})
+
+    file(STRINGS ${TEST_FILE} TEST_LINES REGEX "^TEST(_F|_P)?\\(")
+    set(TEST_SUITES)
+    foreach(TEST_LINE ${TEST_LINES})
+        string(REGEX REPLACE "^TEST(_F|_P)?\\( *([A-Za-z0-9_]+).*" "\\2.*" TEST_SUITE "${TEST_LINE}")
+        list(APPEND TEST_SUITES ${TEST_SUITE})
+    endforeach()
+
+    # An empty --gtest_filter would run every test, so a file without any test filters on its own name instead
+    if(NOT TEST_SUITES)
+        set(TEST_SUITES ${NAME}.*)
     endif()
 
-    target_compile_definitions(${TEST_NAME} PRIVATE CMAKE_CURRENT_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+    list(REMOVE_DUPLICATES TEST_SUITES)
+    list(JOIN TEST_SUITES ":" TEST_FILTER)
 
-    if (RUN_ON_CI)
-        target_compile_definitions(${TEST_NAME} PRIVATE RUN_ON_CI)
-    endif()
-
-    add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})
+    add_test(NAME ${TEST_NAME} COMMAND ${TESTS_EXECUTABLE} --gtest_filter=${TEST_FILTER})
 endfunction()
 
 vkConfigTest(test_date)
