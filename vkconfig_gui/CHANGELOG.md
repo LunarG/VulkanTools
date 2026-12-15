@@ -5,6 +5,7 @@
 - Bundle the Vulkan Loader in the macOS application bundle so Vulkan Configurator no longer requires a system-wide Vulkan Loader installation
 - Replace the use and disable external `vk_layer_settings.txt` file actions with a single toggle action
 - Speed up layer manifest validation (validation layer manifest tested 18x faster)
+- Speed up startup by loading a layer manifest only once when its directory is found through multiple layer search paths
 - Change `vkconfig layers --path` to list the locations Vulkan Configurator searches for Vulkan layers and the layers found in each
 - Add the *Frame Rate Overlay* built-in configuration enabling the `VK_LAYER_LUNARG_monitor` layer
 - Update the *Portability* built-in configuration to use the `VP_LUNARG_desktop_baseline_2026` profile
