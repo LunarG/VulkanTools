@@ -160,7 +160,7 @@ static QJsonObject CreateDeviceConfigurations(const VulkanPhysicalDeviceInfo& in
     }
     json_device.insert("driverUUID", json_driver_uuid);
 
-    json_device.insert("driverVersion", static_cast<std::int64_t>(info.driverVersion));
+    json_device.insert("driverVersion", static_cast<qint64>(info.driverVersion));
 
     return json_device;
 }
