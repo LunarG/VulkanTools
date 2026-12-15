@@ -135,22 +135,6 @@ TabApplications::TabApplications(MainWindow& window, std::shared_ptr<Ui::MainWin
     this->connect(this->_launch_application.get(), SIGNAL(readyReadStandardError()), this, SLOT(errorOutputAvailable()));
     this->connect(this->_launch_application.get(), SIGNAL(finished(int, QProcess::ExitStatus)), this,
                   SLOT(processClosed(int, QProcess::ExitStatus)));
-
-    // Dummy first launch so that following Vulkan Loader logging work...
-    Configurator& configurator = Configurator::Get();
-    int active_index = configurator.executables.GetActiveExecutableIndex();
-
-    int vulkan_info = configurator.executables.GetVulkanInfoIndex();
-    if (vulkan_info >= 0 && ::CheckVulkanInfoFound(configurator.executables.GetExecutable(vulkan_info)->path)) {
-        configurator.executables.SetActiveExecutable(vulkan_info);
-
-        this->on_launch_button_pressed();
-
-        configurator.executables.SetActiveExecutable(active_index);
-
-        this->on_launch_button_pressed();
-        this->on_launch_clear_log_pressed();
-    }
 }
 
 TabApplications::~TabApplications() { this->ResetLaunchApplication(); }
@@ -613,8 +597,10 @@ void TabApplications::on_launch_button_pressed() {
     this->_launch_application->setArguments(QProcess::splitCommand(QString(options->args.c_str())));
 
     this->ui->launch_button->setText("Terminate");
-    this->_launch_application->start(QIODevice::ReadOnly | QIODevice::Unbuffered);
+    // Must be set before start(): otherwise it only applies to the next launch, and the first launch reads
+    // stderr (where the Vulkan Loader log is written) as a separate channel
     this->_launch_application->setProcessChannelMode(QProcess::MergedChannels);
+    this->_launch_application->start(QIODevice::ReadOnly | QIODevice::Unbuffered);
     this->_launch_application->closeWriteChannel();
 
     // Wait... did we start? Give it 4 seconds, more than enough time
