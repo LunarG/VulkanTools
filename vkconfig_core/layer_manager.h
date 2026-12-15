@@ -38,6 +38,11 @@ struct LayerDisplay {
 
 bool operator<(const LayerDisplay& a, const LayerDisplay& b);
 
+struct InstalledLayerManifest {
+    Path path;
+    LayerType type;
+};
+
 class LayerManager : public Serialize {
    public:
     LayerManager();
@@ -62,6 +67,7 @@ class LayerManager : public Serialize {
     Layer* FindFromManifest(const Path& manifest_path, bool find_disabled_layers = false);
 
     std::array<std::vector<Path>, LAYERS_PATHS_COUNT> BuildLayersSearchPaths() const;
+    std::vector<InstalledLayerManifest> GatherInstalledLayerManifests() const;
     void LoadAllInstalledLayers(ConfiguratorMode configurator_mode);
     LayerLoadStatus LoadLayers(const Path& layer_path, LayerType type, ConfiguratorMode configurator_mode,
                                LayerValidated* validated = nullptr);
@@ -89,6 +95,9 @@ class LayerManager : public Serialize {
 
    private:
     LayerValidated Validate(const Path& layer_path, QString json_text, ConfiguratorMode configurator_mode);
+
+    LayerDescriptor UpdateDescriptor(const Path& layer_path, const std::string& layer_key, const std::string& last_modified,
+                                     const QString& json_text, ConfiguratorMode configurator_mode);
 
     LayerLoadStatus LoadLayer(const QJsonObject& json_layer_object, const Path& layer_path, LayerType type,
                               Version file_format_version, LayerDescriptor descriptor);

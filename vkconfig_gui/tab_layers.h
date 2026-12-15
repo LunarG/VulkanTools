@@ -22,16 +22,18 @@
 
 #include "tab.h"
 
+#include "../vkconfig_core/layer_manager.h"
+
 class TabLayers : public Tab {
     Q_OBJECT
 
    public:
-    TabLayers(MainWindow &window, std::shared_ptr<Ui::MainWindow> ui);
+    TabLayers(MainWindow& window, std::shared_ptr<Ui::MainWindow> ui);
     virtual ~TabLayers();
 
     virtual void UpdateUI(UpdateUIMode mode) override;
     virtual void CleanUI() override;
-    virtual bool EventFilter(QObject *target, QEvent *event) override;
+    virtual bool EventFilter(QObject* target, QEvent* event) override;
 
     void UpdateUI_LayersPaths(UpdateUIMode ui_update_mode);
 
@@ -43,11 +45,12 @@ class TabLayers : public Tab {
     void on_layers_reload_pressed();
 
     void on_focus_search();
-    void on_search_textEdited(const QString &text);
+    void on_search_textEdited(const QString& text);
     void on_search_clear_pressed();
 
    private:
-    void LoadLayersManifest(const QString &selected_path);
+    void LoadLayersManifest(const QString& selected_path);
+    void LoadLayers(const std::vector<InstalledLayerManifest>& manifests, const Path& folder);
 
     std::string layer_filter;
 };
