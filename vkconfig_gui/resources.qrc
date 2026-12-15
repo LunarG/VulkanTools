@@ -116,6 +116,5 @@
 
     <qresource prefix="/vkconfig">
         <file alias="schema.json">../vkconfig_core/layers/layers_schema.json</file>
-        <file alias="validusage.json">../vkconfig_core/layers/validusage.json</file>
     </qresource>
 </RCC>
