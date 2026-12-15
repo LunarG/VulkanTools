@@ -493,6 +493,11 @@ std::array<std::vector<Path>, LAYERS_PATHS_COUNT> LayerManager::BuildLayersSearc
 void LayerManager::LoadAllInstalledLayers(ConfiguratorMode configurator_mode) {
     const std::array<std::vector<Path>, LAYERS_PATHS_COUNT>& paths = this->BuildLayersSearchPaths();
 
+    // The same directory is commonly found through several search paths (e.g. the registry, ${VULKAN_SDK} and the user
+    // added paths). Loading a manifest file a second time always ends as LAYER_LOAD_UNMODIFIED, but only after parsing
+    // the entire manifest which is very costly for large layers such as VK_LAYER_KHRONOS_validation.
+    std::set<Path> loaded_manifests;
+
     for (std::size_t group_index = 0, group_count = paths.size(); group_index < group_count; ++group_index) {
         const LayersPaths layers_path = static_cast<LayersPaths>(group_index);
 
@@ -501,6 +506,10 @@ void LayerManager::LoadAllInstalledLayers(ConfiguratorMode configurator_mode) {
             const std::vector<Path>& layers_paths = ::CollectLayersPaths(paths_group[i]);
 
             for (std::size_t p = 0, o = layers_paths.size(); p < o; ++p) {
+                if (!loaded_manifests.insert(layers_paths[p]).second) {
+                    continue;  // Already loaded from a previous search path
+                }
+
                 this->LoadLayers(layers_paths[p], ::GetLayerType(layers_path), configurator_mode);
             }
         }

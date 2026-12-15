@@ -20,6 +20,9 @@
 
 #include "../layer_manager.h"
 
+#include <QTemporaryDir>
+#include <QFile>
+
 #include <gtest/gtest.h>
 
 static void InitLayer(LayerManager& layer_manager) {
@@ -329,6 +332,41 @@ TEST(test_layer_manager, avoid_duplicate) {
     std::size_t second_load_count = layer_manager.Size();
 
     EXPECT_EQ(first_load_count, second_load_count);
+}
+
+TEST(test_layer_manager, load_all_installed_same_path_twice) {
+    qunsetenv("VULKAN_SDK");
+    qunsetenv("VK_LAYER_PATH");
+    qunsetenv("VK_ADD_LAYER_PATH");
+
+    QTemporaryDir layers_dir;
+    ASSERT_TRUE(layers_dir.isValid());
+    const QString manifest_path = layers_dir.filePath("VK_LAYER_LUNARG_reference_1_1_0.json");
+    ASSERT_TRUE(QFile::copy(":/layers/VK_LAYER_LUNARG_reference_1_1_0.json", manifest_path));
+
+    // The layers directory is found through a single search path
+    qputenv("VK_LAYER_PATH", layers_dir.path().toUtf8());
+
+    LayerManager layer_manager_once;
+    layer_manager_once.LoadAllInstalledLayers(CONFIGURATOR_MODE_CMD);
+    const std::size_t count_once = layer_manager_once.Size();
+
+    // The same layers directory is found through two search paths
+    qputenv("VK_ADD_LAYER_PATH", layers_dir.path().toUtf8());
+
+    LayerManager layer_manager_twice;
+    layer_manager_twice.LoadAllInstalledLayers(CONFIGURATOR_MODE_CMD);
+    const std::size_t count_twice = layer_manager_twice.Size();
+
+    qunsetenv("VK_LAYER_PATH");
+    qunsetenv("VK_ADD_LAYER_PATH");
+
+    EXPECT_EQ(count_once, count_twice);
+
+    const Layer* layer = layer_manager_twice.Find("VK_LAYER_LUNARG_reference_1_1_0", Version::LATEST);
+    ASSERT_TRUE(layer != nullptr);
+    EXPECT_EQ(Path(manifest_path.toStdString()), layer->manifest_path);
+    EXPECT_EQ(LAYER_TYPE_EXPLICIT, layer->type);
 }
 
 TEST(test_layer_manager, LayerDisplay_same_version_different_paths) {
