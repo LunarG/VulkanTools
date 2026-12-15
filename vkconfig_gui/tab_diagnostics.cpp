@@ -29,8 +29,50 @@
 #include <QDesktopServices>
 #include <QShortcut>
 #include <QScrollBar>
+#include <QEventLoop>
+#include <QProgressDialog>
 
-static const int VULKANINFO_TIMEOUT_MS = 5000;
+// Delay before showing the progress dialog, so that fast vulkaninfo runs don't flash a dialog
+static const int VULKANINFO_PROGRESS_DELAY_MS = 500;
+
+enum VulkanInfoResult { VULKANINFO_COMPLETED, VULKANINFO_CANCELLED, VULKANINFO_FAILED_TO_START };
+
+// Wait until the process completes, without freezing the GUI. A driver may hang or be slow to initialize,
+// so the user can cancel the wait.
+static VulkanInfoResult WaitForVulkanInfo(QWidget* parent, QProcess& process, const std::string& target) {
+    QProgressDialog dialog(format("Running vulkaninfo to generate %s...", target.c_str()).c_str(), "Cancel", 0, 0, parent);
+    dialog.setWindowTitle("Generating diagnostic");
+    dialog.setWindowModality(Qt::ApplicationModal);
+    dialog.setMinimumDuration(VULKANINFO_PROGRESS_DELAY_MS);
+
+    bool failed_to_start = false;
+
+    QEventLoop loop;
+    QObject::connect(&process, &QProcess::finished, &loop, &QEventLoop::quit);
+    QObject::connect(&process, &QProcess::errorOccurred, &loop, [&](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            failed_to_start = true;
+            loop.quit();
+        }
+    });
+    QObject::connect(&dialog, &QProgressDialog::canceled, &loop, &QEventLoop::quit);
+
+    // Starts the delay after which the dialog is shown
+    dialog.setValue(0);
+
+    // No event was processed since start(), so the process can only be not running here if it failed to start
+    if (process.state() == QProcess::NotRunning) {
+        return VULKANINFO_FAILED_TO_START;
+    }
+
+    loop.exec();
+
+    if (failed_to_start) {
+        return VULKANINFO_FAILED_TO_START;
+    }
+
+    return dialog.wasCanceled() ? VULKANINFO_CANCELLED : VULKANINFO_COMPLETED;
+}
 
 TabDiagnostics::TabDiagnostics(MainWindow& window, std::shared_ptr<Ui::MainWindow> ui)
     : Tab(TAB_DIAGNOSTIC, window, ui), timer_search(new QTimer(this)) {
@@ -228,22 +270,26 @@ std::string TabDiagnostics::BuildStatus(DiagnosticMode selected_mode, std::size_
             this->process->start(QIODevice::ReadOnly | QIODevice::Unbuffered);
             this->process->closeWriteChannel();
 
-            // waitForFinished returns false on timeout, on error or if the process failed to start
-            if (!this->process->waitForFinished(VULKANINFO_TIMEOUT_MS)) {
-                std::string reason;
-                if (this->process->state() != QProcess::NotRunning) {
-                    reason = format("timed out after %g seconds", VULKANINFO_TIMEOUT_MS / 1000.0);
+            std::string target = ::GetToken(selected_mode);
+            if (selected_mode == DIAGNOSTIC_VULKAN_PROFILE) {
+                target += format(" (%s)", configurator.vulkan_system_info.physicalDevices[mode_index].deviceName.c_str());
+            }
+
+            std::string reason;
+            switch (::WaitForVulkanInfo(&this->window, *this->process, target)) {
+                case VULKANINFO_COMPLETED: {
+                } break;
+                case VULKANINFO_CANCELLED: {
+                    reason = "cancelled";
                     this->process->kill();
                     this->process->waitForFinished();
-                } else {
+                } break;
+                case VULKANINFO_FAILED_TO_START: {
                     reason = this->process->errorString().toStdString();
-                }
+                } break;
+            }
 
-                std::string target = ::GetToken(selected_mode);
-                if (selected_mode == DIAGNOSTIC_VULKAN_PROFILE) {
-                    target += format(" (%s)", configurator.vulkan_system_info.physicalDevices[mode_index].deviceName.c_str());
-                }
-
+            if (!reason.empty()) {
                 this->status = format("vulkaninfo did not complete: %s", reason.c_str());
                 this->vulkaninfo_failures.push_back(format("%s: %s", target.c_str(), reason.c_str()));
             }
