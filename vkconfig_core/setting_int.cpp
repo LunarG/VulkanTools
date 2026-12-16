@@ -126,8 +126,10 @@ SettingInputError SettingDataInt::ProcessInput(const std::string& value) {
         return SETTING_INPUT_ERROR_SYNTAX;
     }
 
+    const int base = value.find("0x") != std::string::npos ? 16 : 10;
+
     // Out of range values saturate, hence they are rejected instead of being wrapped to an unrelated 'int' value
-    const long long input_value = std::strtoll(value.c_str(), nullptr, 10);
+    const long long input_value = std::strtoll(value.c_str(), nullptr, base);
     if (input_value < std::numeric_limits<int>::min() || input_value > std::numeric_limits<int>::max()) {
         return SETTING_INPUT_ERROR_SEMENTICS;
     }
