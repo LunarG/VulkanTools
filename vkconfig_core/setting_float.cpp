@@ -138,7 +138,7 @@ SettingInputError SettingDataFloat::ProcessInput(const std::string& input_value)
 
     if (!IsFloat(input_value)) return SETTING_INPUT_ERROR_SYNTAX;
 
-    int saved_data = this->value;
+    const float saved_data = this->value;
     this->value = std::atof(input_value.c_str());
 
     if (!IsValid()) {
