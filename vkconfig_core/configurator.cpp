@@ -1353,7 +1353,7 @@ bool Configurator::Load() {
 }
 
 bool Configurator::Save() const {
-    if (this->mode == CONFIGURATOR_MODE_NONE) {
+    if (this->mode == CONFIGURATOR_MODE_NONE || this->mode == CONFIGURATOR_MODE_DRY) {
         return true;
     }
 
