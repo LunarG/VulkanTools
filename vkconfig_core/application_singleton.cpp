@@ -51,7 +51,23 @@ bool ApplicationSingleton::IsLocked() {
 
     // Not connected, OR timed out
     // We are the first, start a server
-    this->_local_server.listen(this->_application_name.c_str());
+    if (this->_local_server.listen(this->_application_name.c_str())) {
+        return false;
+    }
+
+    // On Unix, the server is a socket file that remains when the application crashes or is killed, which prevents listening.
+    if (this->_local_server.serverError() == QAbstractSocket::AddressInUseError) {
+        // Another instance may have started listening since the first connection attempt
+        localSocket.connectToServer(this->_application_name.c_str());
+        if (localSocket.waitForConnected(this->_timeout)) {
+            localSocket.close();
+            return true;
+        }
+
+        // Nobody is listening, the file was left by an instance that didn't exit cleanly
+        QLocalServer::removeServer(this->_application_name.c_str());
+        this->_local_server.listen(this->_application_name.c_str());
+    }
 
     return false;
 }
