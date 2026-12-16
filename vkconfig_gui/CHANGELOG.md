@@ -6,6 +6,7 @@
 - Fix crash when opening the *Vulkan Layers Configuration* tab with an empty executables list
 - Fix hang instead of exit on crash and on termination signals
 - Fix layer settings reset button disabled when the settings don't match a preset
+- Fix layers settings not updated when toggling the use of an external `vk_layer_settings.txt` file
 
 ## Vulkan Configurator 3.5.3 - December 2026
 [Vulkan SDK 1.4.370.0](https://github.com/LunarG/VulkanTools/tree/vulkan-sdk-1.4.370)
