@@ -225,7 +225,8 @@ QJsonObject Configurator::CreateJsonSettingObject(const Configurator::LoaderSett
         json_settings.insert("additional_drivers", json_drivers_paths);
     }
 
-    if (this->driver_override_enabled) {
+    // The physical devices are only queried in GUI mode: with the command line, let the Vulkan Loader expose the devices it finds
+    if (this->driver_override_enabled && this->mode != CONFIGURATOR_MODE_CMD) {
         switch (this->driver_override_mode) {
             case DRIVER_MODE_SINGLE: {
                 const VulkanPhysicalDeviceInfo* info = this->GetActivePhysicalDevice();
@@ -305,7 +306,8 @@ QJsonObject Configurator::CreateJsonGlobalObject() const {
         json_settings.insert("additional_drivers", json_drivers_paths);
     }
 
-    if (this->driver_override_enabled) {
+    // The physical devices are only queried in GUI mode: with the command line, let the Vulkan Loader expose the devices it finds
+    if (this->driver_override_enabled && this->mode != CONFIGURATOR_MODE_CMD) {
         switch (this->driver_override_mode) {
             case DRIVER_MODE_SINGLE: {
                 const VulkanPhysicalDeviceInfo* info = this->GetActivePhysicalDevice();
