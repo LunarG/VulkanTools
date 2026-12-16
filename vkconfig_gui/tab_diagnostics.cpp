@@ -538,7 +538,8 @@ void TabDiagnostics::on_refresh_log() {
             }
 
             if (result == QMessageBox::Yes) {
-                if (configurator.loader_log_messages_flags == 0) {
+                // With only the errors, which is the default, the log is empty unless the Vulkan Loader fails
+                if ((configurator.loader_log_messages_flags & ~GetBit(LOG_ERROR)) == 0) {
                     configurator.loader_log_messages_flags =
                         GetBit(LOG_ERROR) | GetBit(LOG_WARN) | GetBit(LOG_INFO) | GetBit(LOG_LAYER) | GetBit(LOG_DRIVER);
                 }

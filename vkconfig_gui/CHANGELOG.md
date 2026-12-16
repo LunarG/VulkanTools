@@ -18,6 +18,7 @@
 - Fix incomplete numbers and hexadecimal integers written as 0 in layer settings
 - Fix active tab not restored when launching Vulkan Configurator
 - Fix crash in debug builds when loading layer manifests with numbers instead of strings
+- Fix empty *Vulkan Loader Log* in the *Diagnostics* tab after accepting to enable it
 
 ## Vulkan Configurator 3.5.3 - December 2026
 [Vulkan SDK 1.4.370.0](https://github.com/LunarG/VulkanTools/tree/vulkan-sdk-1.4.370)
