@@ -89,8 +89,6 @@ TabConfigurations::TabConfigurations(MainWindow& window, std::shared_ptr<Ui::Mai
                   SLOT(on_configurations_executable_scope_currentIndexChanged(int)));
     this->connect(this->ui->configurations_executable_list, SIGNAL(currentIndexChanged(int)), this,
                   SLOT(on_configurations_executable_list_currentIndexChanged(int)));
-    this->connect(this->ui->configurations_settings_reset, SIGNAL(clicked()), this,
-                  SLOT(on_configurations_settings_reset_pressed()));
 
     this->connect(this->ui->configurations_group_box_list, SIGNAL(toggled(bool)), this, SLOT(on_configurations_list_toggled(bool)));
     this->connect(this->ui->configurations_group_box_settings, SIGNAL(toggled(bool)), this,
