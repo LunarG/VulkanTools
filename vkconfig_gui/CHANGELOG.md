@@ -3,6 +3,7 @@
 
 ### Fixes:
 - Fix multiple instances allowed to run at the same time after a crash on Linux and macOS
+- Fix crash when opening the *Vulkan Layers Configuration* tab with an empty executables list
 
 ## Vulkan Configurator 3.5.3 - December 2026
 [Vulkan SDK 1.4.370.0](https://github.com/LunarG/VulkanTools/tree/vulkan-sdk-1.4.370)
