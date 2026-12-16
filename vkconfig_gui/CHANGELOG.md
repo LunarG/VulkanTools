@@ -21,6 +21,7 @@
 - Fix empty *Vulkan Loader Log* in the *Diagnostics* tab after accepting to enable it
 - Fix *Quit* from the system tray menu displaying that Vulkan Configurator will remain in the system tray
 - Display the expected path when `vulkaninfo` is not found
+- Fix `vkconfig loader --surrender` and `vkconfig reset` failing when the override hides all Vulkan physical devices
 
 ## Vulkan Configurator 3.5.3 - December 2026
 [Vulkan SDK 1.4.370.0](https://github.com/LunarG/VulkanTools/tree/vulkan-sdk-1.4.370)
