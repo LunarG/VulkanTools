@@ -1364,7 +1364,7 @@ void TabConfigurations::on_configuration_settings_file_search_pressed() {
         configuration->override_settings_path = selected_path;
     }
 
-    configurator.Override(OVERRIDE_AREA_LOADER_SETTINGS_BIT);
+    configurator.Override(OVERRIDE_AREA_ALL);
 
     this->UpdateUI_Configurations(UPDATE_REFRESH_UI);
     this->UpdateUI_Settings(UPDATE_REFRESH_UI);
@@ -1377,7 +1377,7 @@ void TabConfigurations::on_configuration_settings_file_disable_pressed() {
 
     configuration->override_settings = false;
 
-    configurator.Override(OVERRIDE_AREA_LOADER_SETTINGS_BIT);
+    configurator.Override(OVERRIDE_AREA_ALL);
     this->UpdateUI_Configurations(UPDATE_REFRESH_UI);
     this->UpdateUI_Settings(UPDATE_REFRESH_UI);
 }
