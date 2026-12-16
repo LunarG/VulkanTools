@@ -23,6 +23,7 @@
 - Display the expected path when `vulkaninfo` is not found
 - Fix `vkconfig loader --surrender` and `vkconfig reset` failing when the override hides all Vulkan physical devices
 - Fix invalid frames layer setting message displaying the previous value instead of the entered value
+- Fix illegible remove buttons of the layers and driver paths lists with the dark theme on Windows
 
 ## Vulkan Configurator 3.5.3 - December 2026
 [Vulkan SDK 1.4.370.0](https://github.com/LunarG/VulkanTools/tree/vulkan-sdk-1.4.370)

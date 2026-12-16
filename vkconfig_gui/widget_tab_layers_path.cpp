@@ -23,6 +23,7 @@
 
 #include "../vkconfig_core/configurator.h"
 
+#include <QApplication>
 #include <QFileDialog>
 #include <QMessageBox>
 
@@ -49,6 +50,11 @@ LayerWidget::LayerWidget(const Layer& layer) : layer_id(layer.GetId()) {
     this->buttom_remove->setIcon(::Get(configurator.current_theme_mode, ::ICON_FOLDER_REMOVE));
     this->buttom_remove->setToolTip("Remove the Vulkan layer from Vulkan Configurator");
     this->buttom_remove->setFixedSize(24, 24);
+
+    // On Windows, the dark theme uses the accent color for the buttons inheriting a check box palette
+    QPalette button_palette = this->buttom_remove->palette();
+    button_palette.setBrush(QPalette::Button, QApplication::palette().button());
+    this->buttom_remove->setPalette(button_palette);
 
     if (layer.descriptor.recent) {
         QPalette palette = this->palette();
