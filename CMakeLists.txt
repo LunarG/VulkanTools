@@ -120,7 +120,9 @@ if (VT_CODEGEN)
 endif()
 
 if (MSVC)
-    add_compile_options("$<$<CONFIG:Release>:/Zi>")
+    # Not with add_compile_options(): CMake only looks for /Zi in these flags to decide whether the debug info file must be
+    # copied when a target reuses the precompiled header of another target.
+    string(APPEND CMAKE_CXX_FLAGS_RELEASE " /Zi")
     add_link_options("$<$<CONFIG:Release>:/DEBUG:FULL>")
 endif()
 
