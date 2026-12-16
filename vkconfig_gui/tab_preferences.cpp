@@ -498,7 +498,7 @@ void TabPreferences::on_release_downloaded(QNetworkReply* pReply) {
     pReply->deleteLater();
 
     if (configurator.online_sdk_version == Version::NONE) {
-        this->ui->preferences_download->setText("Couln't Download Latest Vulkan SDK version");
+        this->ui->preferences_download->setText("Couldn't Download Latest Vulkan SDK version");
         this->ui->preferences_download->setEnabled(false);
         return;
     } else {
