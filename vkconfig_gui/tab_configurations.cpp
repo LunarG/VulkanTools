@@ -175,7 +175,7 @@ void TabConfigurations::UpdateUI_Configurations(UpdateUIMode mode) {
     this->ui->configurations_executable_scope->blockSignals(false);
 
     this->ui->configurations_executable_list->blockSignals(true);
-    this->ui->configurations_executable_list->setToolTip(executable->path.AbsolutePath().c_str());
+    this->ui->configurations_executable_list->setToolTip(executable != nullptr ? executable->path.AbsolutePath().c_str() : "");
     this->ui->configurations_executable_list->blockSignals(false);
 
     this->ui->configurations_list->blockSignals(true);
