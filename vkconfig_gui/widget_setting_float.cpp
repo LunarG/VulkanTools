@@ -156,6 +156,8 @@ void WidgetSettingFloat::OnErrorValue() {
     }
 
     this->timer_error->stop();
+
+    emit refreshEnableOnly();
 }
 
 void WidgetSettingFloat::OnValidValue() {
