@@ -194,7 +194,7 @@ void MainWindow::UpdateUI_Status() {
             QAction* tray_quit_action = new QAction("&Quit Vulkan Configurator", this);
             tray_quit_action->setIcon(::Get(configurator.current_theme_mode, ::ICON_EXIT));
             tray_quit_action->setFont(font);
-            this->connect(tray_quit_action, &QAction::triggered, qApp, &QCoreApplication::quit);
+            this->connect(tray_quit_action, &QAction::triggered, this, &MainWindow::OnTrayActionQuit);
             menu->addAction(tray_quit_action);
 
             if (VKC_PLATFORM == PLATFORM_LINUX) {
@@ -243,6 +243,12 @@ void MainWindow::OnIconActivated(QSystemTrayIcon::ActivationReason reason) {
 }
 
 void MainWindow::OnTrayActionShow() { this->ShowFromTray(); }
+
+void MainWindow::OnTrayActionQuit() {
+    // Quitting closes the main window, which is not a request to keep running in the system tray
+    this->quit_requested = true;
+    qApp->quit();
+}
 
 void MainWindow::ShowFromTray() {
     SetDockIconVisible(true);
@@ -303,7 +309,7 @@ void MainWindow::closeEvent(QCloseEvent* event) {
 
     QGuiApplication::setQuitOnLastWindowClosed(!configurator.GetUseSystemTray());
 
-    if (configurator.GetUseSystemTray()) {
+    if (configurator.GetUseSystemTray() && !this->quit_requested) {
         // Alert the user to the current state of the vulkan configurator and
         // give them the option to not shutdown.
         if (!(configurator.Get(HIDE_MESSAGE_USE_SYSTEM_TRAY))) {
