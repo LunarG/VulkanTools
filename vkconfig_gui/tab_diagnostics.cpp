@@ -194,8 +194,15 @@ std::string TabDiagnostics::BuildStatus(DiagnosticMode selected_mode, std::size_
             const DefaultExecutable defaults_executable{::GetExecutable(EXECUTABLE_VKINFO), "vulkaninfo"};
             const Executable executable(defaults_executable);
 
-            if (!::CheckVulkanInfoFound(executable.path)) {
-                log_status = format("'%s' not found.", executable.path.AbsolutePath().c_str());
+            Path vulkaninfo_path = executable.path;
+            const Path vulkan_sdk_bin_path(Path::BIN);
+            if (!vulkaninfo_path.Exists() && !vulkan_sdk_bin_path.Empty()) {
+                // Report where vulkaninfo is expected, not only its filename
+                vulkaninfo_path = Path(vulkan_sdk_bin_path.RelativePath() + "/" + ::GetExecutable(EXECUTABLE_VKINFO));
+            }
+
+            if (!::CheckVulkanInfoFound(vulkaninfo_path)) {
+                log_status = format("'%s' not found.", vulkaninfo_path.AbsolutePath().c_str());
                 break;
             }
 
