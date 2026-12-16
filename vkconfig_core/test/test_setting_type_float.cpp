@@ -131,5 +131,8 @@ TEST(test_setting_type_float, process_input_float_error_sementics) {
 
     SettingDataFloat* data = Instantiate<SettingDataFloat>(meta);
 
+    data->value = 1.5f;
+
     EXPECT_EQ(SETTING_INPUT_ERROR_SEMENTICS, data->ProcessInput("4.0"));
+    EXPECT_EQ(1.5f, data->value);
 }

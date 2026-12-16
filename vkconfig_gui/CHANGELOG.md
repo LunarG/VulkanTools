@@ -10,6 +10,7 @@
 - Fix user layers in `$HOME/.local/share/vulkan` only found when launching from the home directory on Linux and macOS
 - Fix integer layer settings accepting values that don't fit in an integer
 - Fix float layer settings not written when resetting an invalid value to the default value
+- Fix float layer settings losing their decimals when entering an out of range value
 
 ## Vulkan Configurator 3.5.3 - December 2026
 [Vulkan SDK 1.4.370.0](https://github.com/LunarG/VulkanTools/tree/vulkan-sdk-1.4.370)
