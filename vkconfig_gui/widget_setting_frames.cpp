@@ -98,7 +98,7 @@ void WidgetSettingFrames::OnErrorValue() {
     if (!configurator.Get(HIDE_MESSAGE_WIDGET_SETTING_FRAMES)) {
         const std::string text =
             format("The setting input '%s' is invalid. Use list of comma separated integer ranges. Example: '0-2,16'.",
-                   this->data().GetValue());
+                   this->value_buffer.c_str());
         const std::string info =
             format("Do you want to reset to the setting default value? '%s'", this->meta.default_value.c_str());
 
