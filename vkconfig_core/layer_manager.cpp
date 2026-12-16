@@ -29,6 +29,35 @@
 #include <QFileDialog>
 #include <QCheckBox>
 
+// Layer::Load reads these values assuming they follow the layer manifest schema, so check their types first
+static bool IsLayerHeaderValid(const QJsonObject& json_layer_object) {
+    static const char* REQUIRED_STRINGS[] = {"name", "api_version", "implementation_version", "description"};
+    for (const char* key : REQUIRED_STRINGS) {
+        if (!json_layer_object.value(key).isString()) {
+            return false;
+        }
+    }
+
+    if (json_layer_object.value("api_version").toString().isEmpty()) {
+        return false;
+    }
+
+    static const char* OPTIONAL_STRINGS[] = {"library_path", "prefix", "status", "introduction", "url"};
+    for (const char* key : OPTIONAL_STRINGS) {
+        const QJsonValue& json_value = json_layer_object.value(key);
+        if (!json_value.isUndefined() && !json_value.isString()) {
+            return false;
+        }
+    }
+
+    const QJsonValue& json_platforms_value = json_layer_object.value("platforms");
+    if (!json_platforms_value.isUndefined() && !json_platforms_value.isArray()) {
+        return false;
+    }
+
+    return true;
+}
+
 static std::vector<Path> GetEnvVariablePaths(const char* variable_name, LayerType type) {
     std::vector<Path> result;
 
@@ -632,6 +661,11 @@ LayerLoadStatus LayerManager::LoadLayers(const Path& layer_path, LayerType type,
         for (int i = 0, n = json_layers_array.size(); i < n; ++i) {
             const QJsonObject& json_layer_object = json_layers_array[i].toObject();
 
+            if (!IsLayerHeaderValid(json_layer_object)) {
+                status = LAYER_LOAD_INVALID;
+                continue;
+            }
+
             std::string key = ReadStringValue(json_layer_object, "name");
 
             if (key == "VK_LAYER_LUNARG_override" || !(key.rfind("VK_", 0) == 0)) {
@@ -655,6 +689,10 @@ LayerLoadStatus LayerManager::LoadLayers(const Path& layer_path, LayerType type,
         }
     } else if (json_root_object.value("layer") != QJsonValue::Undefined) {
         const QJsonObject& json_layer_object = json_root_object.value("layer").toObject();
+
+        if (!IsLayerHeaderValid(json_layer_object)) {
+            return LAYER_LOAD_INVALID;
+        }
 
         std::string layer_key = ReadStringValue(json_layer_object, "name");
 

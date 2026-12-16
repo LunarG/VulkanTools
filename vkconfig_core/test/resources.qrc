@@ -58,6 +58,8 @@
         <file alias="VK_LAYER_LUNARG_version_193.json">./layers/VK_LAYER_LUNARG_version_193.json</file>
         <file alias="VK_LAYER_LUNARG_version_204.json">./layers/VK_LAYER_LUNARG_version_204.json</file>
         <file alias="VK_LAYER_LUNARG_version_290.json">./layers/VK_LAYER_LUNARG_version_290.json</file>
+        <file alias="VK_LAYER_LUNARG_test_10.json">./layers/VK_LAYER_LUNARG_test_10.json</file>
+        <file alias="VK_LAYER_LUNARG_test_11.json">./layers/VK_LAYER_LUNARG_test_11.json</file>
     </qresource>
 
     <qresource prefix="/configurations">
