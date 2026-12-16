@@ -12,6 +12,7 @@
 - Fix float layer settings not written when resetting an invalid value to the default value
 - Fix float layer settings losing their decimals when entering an out of range value
 - Fix generated C++ headers not compiling when a layer setting description has multiple lines
+- Fix `vkconfig loader --override` hiding all Vulkan physical devices when Vulkan Configurator GUI was used to order them
 
 ## Vulkan Configurator 3.5.3 - December 2026
 [Vulkan SDK 1.4.370.0](https://github.com/LunarG/VulkanTools/tree/vulkan-sdk-1.4.370)
