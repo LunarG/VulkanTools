@@ -23,6 +23,55 @@
 
 #include <gtest/gtest.h>
 
+#if defined(__unix__) || defined(__APPLE__)
+#include <QDir>
+#include <QFile>
+
+#include <cstring>
+
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <unistd.h>
+
+// Closing the file descriptor doesn't delete the socket file, as when the process owning it crashes
+static bool CreateStaleServer(const std::string& path) {
+    sockaddr_un address = {};
+    address.sun_family = AF_UNIX;
+    if (path.size() >= sizeof(address.sun_path)) {
+        return false;
+    }
+    std::strncpy(address.sun_path, path.c_str(), sizeof(address.sun_path) - 1);
+
+    const int file_descriptor = ::socket(AF_UNIX, SOCK_STREAM, 0);
+    if (file_descriptor == -1) {
+        return false;
+    }
+
+    const bool result = ::bind(file_descriptor, reinterpret_cast<const sockaddr*>(&address), sizeof(address)) == 0;
+    ::close(file_descriptor);
+    return result;
+}
+
+TEST(test_application_singleton, stale_server) {
+    const std::string name = "test_application_singleton_stale";
+    const std::string path = QDir::tempPath().toStdString() + "/" + name;
+
+    QFile::remove(path.c_str());
+    ASSERT_TRUE(CreateStaleServer(path));
+    ASSERT_TRUE(QFile::exists(path.c_str()));
+
+    ApplicationSingleton a(name);
+    ApplicationSingleton b(name);
+
+    EXPECT_EQ(false, a.IsLocked());
+    EXPECT_EQ(true, b.IsLocked());
+
+    a.Release();
+
+    EXPECT_FALSE(QFile::exists(path.c_str()));
+}
+#endif
+
 #ifndef __APPLE__  // Internal C.I. timeout on this
 
 TEST(test_application_singleton, single_server) {

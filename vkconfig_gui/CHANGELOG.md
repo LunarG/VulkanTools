@@ -1,6 +1,9 @@
 ## Vulkan Configurator 3.5.4 - March 2027
 [Vulkan SDK 1.X.XXX.0](https://github.com/LunarG/VulkanTools/tree/vulkan-sdk-1.X.XXX)
 
+### Fixes:
+- Fix multiple instances allowed to run at the same time after a crash on Linux and macOS
+
 ## Vulkan Configurator 3.5.3 - December 2026
 [Vulkan SDK 1.4.370.0](https://github.com/LunarG/VulkanTools/tree/vulkan-sdk-1.4.370)
 
