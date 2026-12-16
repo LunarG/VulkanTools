@@ -102,8 +102,16 @@ int main(int argc, char* argv[]) {
         return -1;
     }
 
-    if (vulkan_info.physicalDevices.empty()) {
-        fprintf(stderr, "%s: [ERROR] Cannot find any Vulkan Physical Devices. Please install a Vulkan driver.", VKCONFIG_SHORT_NAME);
+    const CommandLine command_line(argc, argv);
+
+    // The override may be what hides the physical devices, so removing it must remain possible
+    const bool remove_override =
+        command_line.command == COMMAND_RESET ||
+        (command_line.command == COMMAND_LOADER && command_line.command_loader_arg == COMMAND_LOADER_SURRENDER);
+
+    if (vulkan_info.physicalDevices.empty() && !remove_override) {
+        fprintf(stderr, "%s: [ERROR] Cannot find any Vulkan Physical Devices. Please install a Vulkan driver.",
+                VKCONFIG_SHORT_NAME);
         if (VKC_PLATFORM == PLATFORM_MACOS) {
             fprintf(stderr,
                     "\n%s: On macOS, %s requires the Vulkan SDK to be installed with \"System Global Installation\" checked.",
@@ -111,8 +119,6 @@ int main(int argc, char* argv[]) {
         }
         return -1;
     }
-
-    const CommandLine command_line(argc, argv);
 
     if (command_line.error != ERROR_NONE) {
         command_line.log();
