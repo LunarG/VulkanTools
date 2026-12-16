@@ -91,3 +91,30 @@ TEST(test_setting_type_int, value) {
     EXPECT_STREQ("176", dataB->Export(EXPORT_MODE_DOC).c_str());
     EXPECT_STREQ("176", dataB->Export(EXPORT_MODE_OVERRIDE).c_str());
 }
+
+TEST(test_setting_type_int, process_input_no_error) {
+    Layer layer;
+
+    SettingMetaInt* meta = InstantiateInt(layer, "key");
+    SettingDataInt* data = Instantiate<SettingDataInt>(meta);
+
+    EXPECT_EQ(SETTING_INPUT_NO_ERROR, data->ProcessInput("76"));
+    EXPECT_EQ(76, data->value);
+
+    EXPECT_EQ(SETTING_INPUT_NO_ERROR, data->ProcessInput("2147483647"));
+    EXPECT_EQ(2147483647, data->value);
+}
+
+TEST(test_setting_type_int, process_input_error_overflow) {
+    Layer layer;
+
+    SettingMetaInt* meta = InstantiateInt(layer, "key");
+    SettingDataInt* data = Instantiate<SettingDataInt>(meta);
+    data->value = 76;
+
+    EXPECT_EQ(SETTING_INPUT_ERROR_SEMENTICS, data->ProcessInput("2147483648"));
+    EXPECT_EQ(SETTING_INPUT_ERROR_SEMENTICS, data->ProcessInput("-2147483649"));
+    EXPECT_EQ(SETTING_INPUT_ERROR_SEMENTICS, data->ProcessInput("99999999999"));
+    EXPECT_EQ(SETTING_INPUT_ERROR_SEMENTICS, data->ProcessInput("99999999999999999999999999"));
+    EXPECT_EQ(76, data->value);
+}

@@ -21,6 +21,9 @@
 #include "setting_int.h"
 #include "json.h"
 
+#include <cstdlib>
+#include <limits>
+
 // SettingMetaInt
 
 const SettingType SettingMetaInt::TYPE(SETTING_INT);
@@ -123,8 +126,14 @@ SettingInputError SettingDataInt::ProcessInput(const std::string& value) {
         return SETTING_INPUT_ERROR_SYNTAX;
     }
 
-    int saved_data = this->value;
-    this->value = std::atoi(value.c_str());
+    // Out of range values saturate, hence they are rejected instead of being wrapped to an unrelated 'int' value
+    const long long input_value = std::strtoll(value.c_str(), nullptr, 10);
+    if (input_value < std::numeric_limits<int>::min() || input_value > std::numeric_limits<int>::max()) {
+        return SETTING_INPUT_ERROR_SEMENTICS;
+    }
+
+    const int saved_data = this->value;
+    this->value = static_cast<int>(input_value);
 
     if (!IsValid()) {
         this->value = saved_data;
