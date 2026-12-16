@@ -313,6 +313,11 @@ TEST(test_util, is_number) {
     EXPECT_EQ(true, IsNumber("-0x48e"));
     EXPECT_EQ(true, IsNumber("-0x3AC7e"));
 
+    EXPECT_EQ(false, IsNumber(""));
+    EXPECT_EQ(false, IsNumber("-"));
+    EXPECT_EQ(false, IsNumber("0x"));
+    EXPECT_EQ(false, IsNumber("0x1G"));
+    EXPECT_EQ(false, IsNumber("0x1|F"));
     EXPECT_EQ(false, IsNumber("01234c56789"));
     EXPECT_EQ(false, IsNumber("$%#&@()-_[]{}"));
 }
@@ -324,6 +329,12 @@ TEST(test_util, is_float) {
     EXPECT_EQ(true, IsFloat("-1"));
     EXPECT_EQ(true, IsFloat("1."));
     EXPECT_EQ(true, IsFloat("-1."));
+    EXPECT_EQ(true, IsFloat(".5"));
+    EXPECT_EQ(true, IsFloat("-.5"));
+    EXPECT_EQ(false, IsFloat(""));
+    EXPECT_EQ(false, IsFloat("-"));
+    EXPECT_EQ(false, IsFloat("."));
+    EXPECT_EQ(false, IsFloat("-."));
     EXPECT_EQ(false, IsFloat("1.0f"));
     EXPECT_EQ(false, IsFloat("-1.0f"));
 }

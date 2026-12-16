@@ -103,6 +103,19 @@ TEST(test_setting_type_int, process_input_no_error) {
 
     EXPECT_EQ(SETTING_INPUT_NO_ERROR, data->ProcessInput("2147483647"));
     EXPECT_EQ(2147483647, data->value);
+
+    EXPECT_EQ(SETTING_INPUT_NO_ERROR, data->ProcessInput("010"));
+    EXPECT_EQ(10, data->value);
+
+    EXPECT_EQ(SETTING_INPUT_NO_ERROR, data->ProcessInput("0x1F"));
+    EXPECT_EQ(31, data->value);
+
+    EXPECT_EQ(SETTING_INPUT_NO_ERROR, data->ProcessInput("-0x1F"));
+    EXPECT_EQ(-31, data->value);
+
+    EXPECT_EQ(SETTING_INPUT_ERROR_SYNTAX, data->ProcessInput("-"));
+    EXPECT_EQ(SETTING_INPUT_ERROR_SYNTAX, data->ProcessInput("0x"));
+    EXPECT_EQ(-31, data->value);
 }
 
 TEST(test_setting_type_int, process_input_error_overflow) {
