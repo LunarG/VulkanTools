@@ -218,7 +218,7 @@ bool GenerateSettingsEnv(Configurator& configurator, ExportEnvMode mode, const P
             stream << "\n";
 
             // Break up description into smaller words
-            std::string description = meta->description;
+            std::string description = ::CommentNewLines(meta->description, COMMENT);
             std::vector<std::string> words;
             std::size_t pos;
             while ((pos = description.find(" ")) != std::string::npos) {
@@ -244,7 +244,7 @@ bool GenerateSettingsEnv(Configurator& configurator, ExportEnvMode mode, const P
             stream << "\n";
 
             if (!meta->detailed.empty()) {
-                stream << COMMENT << format("%s\n", meta->detailed.c_str()).c_str();
+                stream << COMMENT << format("%s\n", ::CommentNewLines(meta->detailed, COMMENT).c_str()).c_str();
             }
 
             if (IsArray(meta->type)) {
