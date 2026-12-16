@@ -66,6 +66,7 @@ class MainWindow : public QMainWindow {
 
     void OnIconActivated(QSystemTrayIcon::ActivationReason reason);
     void OnTrayActionShow();
+    void OnTrayActionQuit();
     void OnTrayActionOverrideLayers(bool toggled);
     void OnTrayActionOverrideDevice(bool toggled);
     void OnTrayActionOverrideLog(bool toggled);
@@ -83,5 +84,6 @@ class MainWindow : public QMainWindow {
 
    private:
     std::shared_ptr<Ui::MainWindow> ui;
+    bool quit_requested = false;
     std::array<std::shared_ptr<Tab>, TAB_COUNT> tabs;
 };
