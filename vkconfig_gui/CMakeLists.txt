@@ -54,3 +54,16 @@ else()
     include(macOS/vkconfig.cmake)
 endif()
 
+if(Qt6_FOUND)
+    # The Qt headers are the ones included by most of the widgets and tabs source files.
+    set(FILES_PCH
+        "${CMAKE_CURRENT_SOURCE_DIR}/../vkconfig_core/configurator.h"
+        <QCheckBox> <QComboBox> <QDesktopServices> <QFileDialog> <QLabel> <QLineEdit> <QMenu> <QMessageBox> <QPushButton>
+        <QResizeEvent> <QShortcut> <QTimer> <QTreeWidgetItem>)
+
+    # Only for C++: the macOS build also has an Objective-C++ file
+    foreach(FILE_PCH ${FILES_PCH})
+        string(REPLACE ">" "$<ANGLE-R>" FILE_PCH "${FILE_PCH}")
+        target_precompile_headers(vkconfig-gui PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${FILE_PCH}>")
+    endforeach()
+endif()

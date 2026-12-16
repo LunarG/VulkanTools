@@ -62,6 +62,13 @@ endif()
 
 if(Qt6_FOUND)
     target_link_libraries(vkconfig-core Vulkan::Headers valijson Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network)
+
+    # Most of the compile time is spent parsing these headers. Source files must still include what they use, the qmake
+    # project doesn't use the precompiled header.
+    target_precompile_headers(vkconfig-core PRIVATE
+        <algorithm> <array> <cassert> <cstdio> <cstring> <map> <memory> <set> <string> <vector>
+        <QCheckBox> <QDir> <QFile> <QFileInfo> <QJsonArray> <QJsonDocument> <QJsonObject> <QMessageBox> <QString> <QStringList>
+        <QTextStream>)
 endif()
 
 if(BUILD_TESTS)

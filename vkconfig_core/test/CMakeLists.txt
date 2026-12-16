@@ -41,6 +41,20 @@ function(vkConfigTest NAME)
         target_compile_definitions(${TEST_NAME} PRIVATE RUN_ON_CI)
     endif()
 
+    # The first test builds the precompiled header and the other tests reuse it. It can't be reused from vkconfig-core: the
+    # compile definitions are different, which GCC and MSVC report with warnings.
+    # With MSVC, CMake also copies the debug info file of the precompiled header to each test.
+    if(Qt6_FOUND)
+        get_property(PCH_TARGET GLOBAL PROPERTY VKCONFIG_TESTS_PCH_TARGET)
+        if(PCH_TARGET)
+            target_precompile_headers(${TEST_NAME} REUSE_FROM ${PCH_TARGET})
+        else()
+            target_precompile_headers(${TEST_NAME} PRIVATE
+                "${CMAKE_CURRENT_SOURCE_DIR}/../configurator.h" <gtest/gtest.h>)
+            set_property(GLOBAL PROPERTY VKCONFIG_TESTS_PCH_TARGET ${TEST_NAME})
+        endif()
+    endif()
+
     add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})
 endfunction()
 
