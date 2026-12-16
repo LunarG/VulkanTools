@@ -3956,7 +3956,7 @@
            </font>
           </property>
           <property name="title">
-           <string>Vulkan Configurator Appearence</string>
+           <string>Vulkan Configurator Appearance</string>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_13">
            <property name="spacing">
