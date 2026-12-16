@@ -83,6 +83,24 @@ TEST(test_layer, load_header_overridden) {
     EXPECT_TRUE(layer.presets.empty());
 }
 
+TEST(test_layer, load_invalid_api_version) {
+    LayerManager layer_manager;
+
+    const LayerLoadStatus load_loaded =
+        layer_manager.LoadLayers(":/layers/VK_LAYER_LUNARG_test_10.json", LAYER_TYPE_EXPLICIT, CONFIGURATOR_MODE_CMD);
+    EXPECT_EQ(load_loaded, LAYER_LOAD_INVALID);
+    EXPECT_TRUE(layer_manager.available_layers.empty());
+}
+
+TEST(test_layer, load_invalid_implementation_version) {
+    LayerManager layer_manager;
+
+    const LayerLoadStatus load_loaded =
+        layer_manager.LoadLayers(":/layers/VK_LAYER_LUNARG_test_11.json", LAYER_TYPE_EXPLICIT, CONFIGURATOR_MODE_CMD);
+    EXPECT_EQ(load_loaded, LAYER_LOAD_INVALID);
+    EXPECT_TRUE(layer_manager.available_layers.empty());
+}
+
 TEST(test_layer, load_header_default) {
     LayerManager layer_manager;
 
