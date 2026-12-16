@@ -384,5 +384,9 @@ void MainWindow::changeEvent(QEvent* event) {
 
 void MainWindow::on_tab_widget_currentChanged(int index) {
     assert(index >= 0);
+
+    Configurator& configurator = Configurator::Get();
+    configurator.active_tab = static_cast<TabType>(index);
+
     this->tabs[index]->UpdateUI(UPDATE_REBUILD_UI);
 }

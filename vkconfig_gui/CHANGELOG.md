@@ -16,6 +16,7 @@
 - Fix `vkconfig settings --dry-run` overwriting the Vulkan Configurator saved state
 - Fix layer settings reset button losing the configuration settings when using an external `vk_layer_settings.txt` file
 - Fix incomplete numbers and hexadecimal integers written as 0 in layer settings
+- Fix active tab not restored when launching Vulkan Configurator
 
 ## Vulkan Configurator 3.5.3 - December 2026
 [Vulkan SDK 1.4.370.0](https://github.com/LunarG/VulkanTools/tree/vulkan-sdk-1.4.370)
