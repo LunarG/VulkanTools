@@ -273,7 +273,7 @@ bool GenerateSettingsTXT(Configurator& configurator, OverrideArea override_area,
                         stream << "\n";
 
                         // Break up description into smaller words
-                        std::string description = meta->description;
+                        std::string description = ::CommentNewLines(meta->description, "# ");
                         std::vector<std::string> words;
                         std::size_t pos;
                         while ((pos = description.find(" ")) != std::string::npos) {
@@ -296,7 +296,7 @@ bool GenerateSettingsTXT(Configurator& configurator, OverrideArea override_area,
                         stream << "\n";
 
                         if (!meta->detailed.empty()) {
-                            stream << format("# %s\n", meta->detailed.c_str()).c_str();
+                            stream << format("# %s\n", ::CommentNewLines(meta->detailed, "# ").c_str()).c_str();
                         }
 
                         if (IsArray(meta->type)) {

@@ -100,6 +100,20 @@ std::size_t CountChar(const std::string& value, char c) {
     return count;
 }
 
+std::string CommentNewLines(const std::string& text, const std::string& comment) {
+    std::string result;
+    result.reserve(text.size());
+
+    for (const char c : text) {
+        result += c;
+        if (c == '\n') {
+            result += comment;
+        }
+    }
+
+    return result;
+}
+
 void RemoveString(std::vector<std::string>& list, const std::string& value) {
     std::vector<std::string> new_list;
     new_list.reserve(list.size());

@@ -170,7 +170,7 @@ bool GenerateSettingsCode(Configurator& configurator, ExportHppMode mode, const 
             stream << "\n";
 
             // Break up description into smaller words
-            std::string description = meta->description;
+            std::string description = ::CommentNewLines(meta->description, "\t// ");
             std::vector<std::string> words;
             std::size_t pos;
             while ((pos = description.find(" ")) != std::string::npos) {
@@ -193,7 +193,7 @@ bool GenerateSettingsCode(Configurator& configurator, ExportHppMode mode, const 
             stream << "\n";
 
             if (!meta->detailed.empty()) {
-                stream << format("\t// %s\n", meta->detailed.c_str()).c_str();
+                stream << format("\t// %s\n", ::CommentNewLines(meta->detailed, "\t// ").c_str()).c_str();
             }
 
             if (IsArray(meta->type)) {

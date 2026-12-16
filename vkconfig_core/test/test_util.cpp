@@ -523,3 +523,9 @@ TEST(test_util, enabled_number_or_string_convert) {
 
     EXPECT_EQ(expected, qlist);
 }
+
+TEST(test_util, comment_new_lines) {
+    EXPECT_STREQ("", CommentNewLines("", "# ").c_str());
+    EXPECT_STREQ("one line", CommentNewLines("one line", "# ").c_str());
+    EXPECT_STREQ("first:\n# - second\n# - third", CommentNewLines("first:\n- second\n- third", "# ").c_str());
+}
