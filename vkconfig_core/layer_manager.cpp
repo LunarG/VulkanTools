@@ -63,7 +63,6 @@ static std::vector<Path> GetImplicitLayerPaths() {
     if (VKC_PLATFORM == PLATFORM_MACOS) {
         static const char* LAYERS_PATHS[] = {
             "/usr/local/share/vulkan/implicit_layer.d",
-            ".local/share/vulkan/implicit_layer.d",
         };
 
         for (std::size_t i = 0, n = std::size(LAYERS_PATHS); i < n; ++i) {
@@ -75,7 +74,6 @@ static std::vector<Path> GetImplicitLayerPaths() {
             "/usr/local/share/vulkan/implicit_layer.d",
             "/etc/vulkan/implicit_layer.d",
             "/usr/share/vulkan/implicit_layer.d",
-            ".local/share/vulkan/implicit_layer.d",
 #ifdef _DEBUG
 #ifdef INSTALL_FULL_DATAROOTDIR
             INSTALL_FULL_DATAROOTDIR "/vulkan/implicit_layer.d",
@@ -90,6 +88,9 @@ static std::vector<Path> GetImplicitLayerPaths() {
             result.push_back(LAYERS_PATHS[i]);
         }
     }
+
+    // User layers, the Vulkan Loader searches them in the home directory
+    result.push_back(Path(Path::APPDATA).AbsolutePath() + "/implicit_layer.d");
 #endif
 
     return result;
@@ -115,7 +116,6 @@ std::vector<Path> GetExplicitLayerPaths() {
     if (VKC_PLATFORM == PLATFORM_MACOS) {
         static const char* LAYERS_PATHS[] = {
             "/usr/local/share/vulkan/explicit_layer.d",
-            ".local/share/vulkan/explicit_layer.d",
         };
 
         for (std::size_t i = 0, n = std::size(LAYERS_PATHS); i < n; ++i) {
@@ -127,7 +127,6 @@ std::vector<Path> GetExplicitLayerPaths() {
             "/usr/local/share/vulkan/explicit_layer.d",
             "/etc/vulkan/explicit_layer.d",
             "/usr/share/vulkan/explicit_layer.d",
-            ".local/share/vulkan/explicit_layer.d",
 #ifdef _DEBUG
 #ifdef INSTALL_FULL_DATAROOTDIR
             INSTALL_FULL_DATAROOTDIR "/vulkan/explicit_layer.d",
@@ -142,6 +141,9 @@ std::vector<Path> GetExplicitLayerPaths() {
             result.push_back(LAYERS_PATHS[i]);
         }
     }
+
+    // User layers, the Vulkan Loader searches them in the home directory
+    result.push_back(Path(Path::APPDATA).AbsolutePath() + "/explicit_layer.d");
 #endif
 
     return result;
