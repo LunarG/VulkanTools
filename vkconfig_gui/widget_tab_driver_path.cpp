@@ -23,6 +23,7 @@
 
 #include "../vkconfig_core/configurator.h"
 
+#include <QApplication>
 #include <QFileDialog>
 #include <QMessageBox>
 
@@ -34,6 +35,11 @@ DriverPathWidget::DriverPathWidget(const Path& path, bool enabled) : path(path),
     this->buttom_remove = new QPushButton(this);
     this->buttom_remove->setIcon(::Get(configurator.current_theme_mode, ::ICON_FILE_REMOVE));
     this->buttom_remove->setFixedSize(24, 24);
+
+    // On Windows, the dark theme uses the accent color for the buttons inheriting a check box palette
+    QPalette button_palette = this->buttom_remove->palette();
+    button_palette.setBrush(QPalette::Button, QApplication::palette().button());
+    this->buttom_remove->setPalette(button_palette);
 
     this->setText(format("%s", this->path.AbsolutePath().c_str()).c_str());
     this->setToolTip(format("%s", this->path.AbsolutePath().c_str()).c_str());
