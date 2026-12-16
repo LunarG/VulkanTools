@@ -24,11 +24,15 @@
 
 #include <csignal>
 
-void SurrenderConfiguration(int signal) {
-    (void)signal;
+void SurrenderConfiguration(int signal_number) {
+    // Restore the default action first, so that a second signal while cleaning up terminates the process
+    std::signal(signal_number, SIG_DFL);
 
     // Delete the layers configurations files
     Configurator::Get().Surrender(OVERRIDE_AREA_ALL);
+
+    // Terminate with the default action. Returning instead would ignore the signal, and repeat a crash signal forever
+    std::raise(signal_number);
 }
 
 void InitSignals() {
