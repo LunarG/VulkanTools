@@ -26,6 +26,8 @@
 #include "../vkconfig_core/configurator_signal.h"
 
 #include <QApplication>
+
+#include <clocale>
 #include <QGuiApplication>
 #include <QMessageBox>
 
@@ -81,6 +83,10 @@ int main(int argc, char* argv[]) {
 
     QApplication app(argc, argv);
     app.setStyle("fusion");
+
+    // On Unix, QApplication applies the user locale to the C library: with a locale such as fr_FR, the floating point
+    // values of the layer settings were written as "76,500" and "80.25" was read as 80.
+    std::setlocale(LC_NUMERIC, "C");
 
     // This has to go after the construction of QApplication in
     // order to use a QMessageBox and avoid some QThread warnings.
