@@ -368,7 +368,7 @@ LayerLoadStatus Layer::Load(const Path& full_path_to_file, LayerType type, Confi
             } break;
             case CONFIGURATOR_MODE_CMD: {
                 fprintf(stderr, "vkconfig: [ERROR] Unsupported layer file format: %s\n", this->file_format_version.str().c_str());
-                fprintf(stderr, "\n  (%s layer is ignored\n)", full_path_to_file.AbsolutePath().c_str());
+                fprintf(stderr, "\n  (%s layer is ignored)\n", full_path_to_file.AbsolutePath().c_str());
             } break;
         }
         return LAYER_LOAD_INVALID;
@@ -403,7 +403,7 @@ LayerLoadStatus Layer::Load(const Path& full_path_to_file, LayerType type, Confi
                     } else {
                         QMessageBox alert;
                         alert.setWindowTitle("Failed to save layer manifest log...");
-                        alert.setText(format("Couldn't not open %s file...", selected_path.toStdString().c_str()).c_str());
+                        alert.setText(format("Couldn't open %s file...", selected_path.toStdString().c_str()).c_str());
                         alert.setIcon(QMessageBox::Critical);
                         alert.exec();
                     }

@@ -1053,7 +1053,7 @@ void TabConfigurations::OnContextMenuResetAllClicked(ListItem* item) {
 
     QMessageBox alert;
     alert.setWindowTitle("Resetting all default layers configurations...");
-    alert.setText("Are you sure you want to reset the default loader configurations?");
+    alert.setText("Are you sure you want to reset the default layers configurations?");
     alert.setInformativeText(
         "The layers configurations, including layers settings, will be restored to default built-in configurations.");
     alert.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
@@ -1090,7 +1090,7 @@ void TabConfigurations::OnContextMenuExportConfigsClicked(ListItem* item) {
         QMessageBox msg;
         msg.setIcon(QMessageBox::Critical);
         msg.setWindowTitle("Exporting of a Layers Configuration file failed...");
-        msg.setText(format("Couldn't be create '%s' Layers configuration file.", selected_path.c_str()).c_str());
+        msg.setText(format("Couldn't create '%s' Layers configuration file.", selected_path.c_str()).c_str());
         msg.exec();
     } else {
         QDesktopServices::openUrl(QUrl::fromLocalFile(selected_path.c_str()));
@@ -1247,9 +1247,10 @@ void TabConfigurations::UpdatePerExecutableConfigurations() {
             QMessageBox message;
             message.setWindowTitle("Vulkan Executable Layers Configuration Updated");
             message.setText(
-                format("Per Executable Layers Configuration Scope requires that all executables with the same working "
-                       "directory use the same layers configuration. The following executables were switch to '%s' configuration:",
-                       configuration->key.c_str())
+                format(
+                    "Per Executable Layers Configuration Scope requires that all executables with the same working "
+                    "directory use the same layers configuration. The following executables were switched to '%s' configuration:",
+                    configuration->key.c_str())
                     .c_str());
             std::string informative;
             for (std::size_t i = 0, n = updated_executable_paths.size(); i < n; ++i) {
@@ -1328,7 +1329,8 @@ void TabConfigurations::on_configuration_settings_file_search_pressed() {
         QMessageBox message;
         message.setWindowTitle("Using an external layer settings file to control the Vulkan layers");
         message.setText(
-            "When selecting the layers configuration, the Vulkan layers settings will be controlled by the selected file instead of "
+            "When selecting the layers configuration, the Vulkan layers settings will be controlled by the selected file instead "
+            "of "
             "Vulkan Configurator UI");
         message.setInformativeText("Do you want to continue?");
         message.setIcon(QMessageBox::Information);

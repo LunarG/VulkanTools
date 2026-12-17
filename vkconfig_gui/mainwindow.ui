@@ -1131,7 +1131,7 @@
                 </font>
                </property>
                <property name="toolTip">
-                <string>Reload all modified layer manifest (CTRL+R)</string>
+                <string>Reload all modified layer manifests (CTRL+R)</string>
                </property>
                <property name="text">
                 <string/>
@@ -1653,7 +1653,7 @@
            </font>
           </property>
           <property name="toolTip">
-           <string>Optional use to launch executables and store launch option</string>
+           <string>Optionally used to launch executables and store launch options</string>
           </property>
           <property name="title">
            <string>Optional Vulkan executables launcher</string>
@@ -2169,7 +2169,7 @@
                    </font>
                   </property>
                   <property name="placeholderText">
-                   <string>Enter log file path where standard outputs is captured...</string>
+                   <string>Enter log file path where standard output is captured...</string>
                   </property>
                  </widget>
                 </item>
@@ -2555,7 +2555,7 @@
                </size>
               </property>
               <property name="toolTip">
-               <string>Match while world (Alt+W)</string>
+               <string>Match whole word (Alt+W)</string>
               </property>
               <property name="statusTip">
                <string/>
@@ -4234,7 +4234,7 @@
               </font>
              </property>
              <property name="toolTip">
-              <string>Check to validate the layer manifests wheen adding a user path. This may take some time...</string>
+              <string>Check to validate the layer manifests when adding a user path. This may take some time...</string>
              </property>
              <property name="text">
               <string>Validate added layer manifests against Vulkan layer manifest schema (slow)</string>
@@ -4546,7 +4546,7 @@
                   </font>
                  </property>
                  <property name="toolTip">
-                  <string>Download last Vulkan SDK</string>
+                  <string>Download latest Vulkan SDK</string>
                  </property>
                  <property name="text">
                   <string/>

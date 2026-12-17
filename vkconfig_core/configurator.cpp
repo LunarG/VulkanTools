@@ -123,7 +123,7 @@ bool Configurator::Init(ConfiguratorMode configurator_mode) {
             } break;
             case CONFIGURATOR_MODE_CMD: {
                 fprintf(stderr, "%s: [ERROR] crashed during last run...\n", VKCONFIG_SHORT_NAME);
-                fprintf(stderr, "\n  (Run \"%s reset --hard\" to reset to default %s if the problem continue)\n",
+                fprintf(stderr, "\n  (Run \"%s reset --hard\" to reset to default %s if the problem continues)\n",
                         VKCONFIG_SHORT_NAME, VKCONFIG_NAME);
             } break;
         }
@@ -1078,7 +1078,7 @@ bool Configurator::Load() {
                 case CONFIGURATOR_MODE_CMD: {
                     fprintf(stderr, "vkconfig: [WARNING] Launching an older version %s of %s...\n", Version::VKCONFIG.str().c_str(),
                             VKCONFIG_NAME);
-                    fprintf(stderr, "\n  (Run \"%s reset --hard\" to reset to default %s if the problem continue)\n",
+                    fprintf(stderr, "\n  (Run \"%s reset --hard\" to reset to default %s if the problem continues)\n",
                             VKCONFIG_SHORT_NAME, VKCONFIG_NAME);
                 } break;
             }

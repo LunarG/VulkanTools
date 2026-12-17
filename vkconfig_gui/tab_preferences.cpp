@@ -66,7 +66,7 @@ TabPreferences::TabPreferences(MainWindow& window, std::shared_ptr<Ui::MainWindo
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 8, 0)
     this->ui->preferences_theme_mode->setToolTip(
-        "Control of the theme mode requires Vulkan Configurator to be build against Qt 6.8.0 or newer.");
+        "Control of the theme mode requires Vulkan Configurator to be built against Qt 6.8.0 or newer.");
 #endif
 
     this->ui->preferences_keep_running->setEnabled(QSystemTrayIcon::isSystemTrayAvailable());
@@ -392,7 +392,7 @@ void TabPreferences::on_vk_home_text_pressed() {
         message.setIcon(QMessageBox::Critical);
         message.setWindowTitle("Invalid ${VULKAN_HOME} path...");
         message.setText(
-            format("'%s' is not a valid, it doesn't exist.", this->ui->preferences_vk_home_text->text().toStdString().c_str())
+            format("'%s' is not a valid path, it doesn't exist.", this->ui->preferences_vk_home_text->text().toStdString().c_str())
                 .c_str());
         message.setInformativeText(format("Restoring the previous path '%s'.", ::Path(Path::HOME).AbsolutePath().c_str()).c_str());
         message.exec();
@@ -436,7 +436,7 @@ void TabPreferences::on_reset_hard_pressed() {
     message.setIcon(QMessageBox::Critical);
     message.setWindowTitle(format("Restoring and Resetting %s to default...", VKCONFIG_NAME).c_str());
     message.setText(
-        "You are about to delete all the user-defined configurations and resetting all default configurations to their default "
+        "You are about to delete all the user-defined configurations and reset all default configurations to their default "
         "state.");
     message.setInformativeText("Do you want to continue?");
     message.setStandardButtons(QMessageBox::Yes | QMessageBox::No);

@@ -144,16 +144,16 @@ static void WriteSettingsDetailsMarkdown(std::string& text, const Layer& layer, 
                             text += "\n";
                             break;
                         case DEPENDENCE_ALL:
-                            text += "All the following condition must be fulfilled for the setting to be applied.\n";
+                            text += "All the following conditions must be fulfilled for the setting to be applied.\n";
                             break;
                         case DEPENDENCE_ANY:
-                            text += "Any of the following condition must be fulfilled for the setting to be applied.\n";
+                            text += "Any of the following conditions must be fulfilled for the setting to be applied.\n";
                             break;
                     }
                     text += "\n";
                 }
 
-                text += "| Dependences | Variables Key | Type | Value |\n";
+                text += "| Dependencies | Variables Key | Type | Value |\n";
                 text += "| --- | --- | --- | --- |\n";
                 for (std::size_t i = 0, n = setting->dependence.size(); i < n; ++i) {
                     const SettingMeta* setting_dep = ::FindSetting(layer.settings, setting->dependence[i]->key.c_str());

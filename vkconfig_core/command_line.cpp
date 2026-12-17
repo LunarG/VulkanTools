@@ -641,8 +641,8 @@ void CommandLine::usage() const {
             printf("\tversion       = Display %s version.\n", VKCONFIG_NAME);
             printf("\tgui           = Launch the graphical interface.\n");
             printf("\treset         = Reset layers configurations.\n");
-            printf("\tloader        = Configure system the Vulkan Layers configuration.\n");
-            printf("\tlayers        = Configure system the Vulkan Layers configuration.\n");
+            printf("\tloader        = Configure the system Vulkan Layers configuration.\n");
+            printf("\tlayers        = Configure the system Vulkan Layers configuration.\n");
             printf("\tsettings      = Create layer settings and documentation files for Vulkan developers.\n");
             printf("\n");
             printf("  (Run 'vkconfig help <command>' for detailed usage of %s commands.)\n", VKCONFIG_NAME);
@@ -847,7 +847,7 @@ void CommandLine::usage() const {
                 "instead.)\n");
             printf("\n");
             printf("\tvkconfig doc --settings <layer_name> [<output_dir>]\n");
-            printf("\t\tCreate the vk_layers_settings.txt file for the given layer.\n");
+            printf("\t\tCreate the vk_layer_settings.txt file for the given layer.\n");
             printf("\t\tThe file is written to <output_dir>, or current directory if not specified.\n");
             printf(
                 "\t  (DEPRECATED: Run `vkconfig settings --generate txt --layer <layer_name> [--output-dir <output_dir>]` "
@@ -867,7 +867,7 @@ void CommandLine::usage() const {
             printf("\t\tReset all layers configurations, all user-defined configurations will be lost.\n");
             printf("\n");
             printf("\tvkconfig reset [--soft | -s]\n");
-            printf("\t\tReset all default configurations, all user-defined configuration will be preserved.\n");
+            printf("\t\tReset all default configurations, all user-defined configurations will be preserved.\n");
             printf("\n");
             break;
         }

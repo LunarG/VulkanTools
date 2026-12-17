@@ -317,10 +317,10 @@ void MainWindow::closeEvent(QCloseEvent* event) {
 
             if (configurator.layers_override_enabled) {
                 shut_down_state =
-                    "Vulkan Layers override will remain in effect while Vulkan Configurator remain active in the system tray.";
+                    "Vulkan Layers override will remain in effect while Vulkan Configurator remains active in the system tray.";
             } else {
                 shut_down_state =
-                    "No Vulkan layers override will be active when Vulkan Configurator remain active in the system tray.";
+                    "No Vulkan layers override will be active when Vulkan Configurator remains active in the system tray.";
             }
 
             QMessageBox alert(this);

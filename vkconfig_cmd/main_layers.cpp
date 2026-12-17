@@ -76,7 +76,7 @@ static int RunLayersSurrender(Configurator& configurator, const CommandLine& com
     if (has_overridden_layers) {
         if (surrender_result) {
             printf("vkconfig: [INFO] Full Vulkan layers control returned to Vulkan applications.\n");
-            printf("\n  (Run \"vkconfig layers --override <layers_configuration_file> to take control of Vulkan layers)\n");
+            printf("\n  (Run \"vkconfig layers --override <layers_configuration_file>\" to take control of Vulkan layers)\n");
         } else {
             fprintf(stderr, "vkconfig: [ERROR] Failed to surrender Vulkan applications layers...\n");
         }

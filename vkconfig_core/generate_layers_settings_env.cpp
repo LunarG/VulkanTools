@@ -315,7 +315,7 @@ bool GenerateSettingsEnv(Configurator& configurator, ExportEnvMode mode, const P
             }
 
             if (dependence_not_satisfied) {
-                stream << " (Commented out as the set of dependences is not satisfied)";
+                stream << " (Commented out as the set of dependencies is not satisfied)";
             }
 
             stream << "\n\n";
