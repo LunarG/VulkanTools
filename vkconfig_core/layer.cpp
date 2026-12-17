@@ -205,7 +205,10 @@ LayerLoadStatus Layer::Load(const QJsonObject& json_layer_object) {
         this->binary_path = json_library_path_value.toString().toStdString();
     }
 
-    const Path& binary = this->manifest_path.AbsoluteDir() + "/" + this->binary_path.AbsolutePath();
+    // An absolute library path is used as is: appended to the manifest folder, it made a path that doesn't exist
+    const std::string library_path = this->binary_path.AbsolutePath();
+    const Path binary = QDir::isAbsolutePath(library_path.c_str()) ? Path(library_path)
+                                                                   : Path(this->manifest_path.AbsoluteDir() + "/" + library_path);
     if (::IsDLL32Bit(binary.AbsolutePath())) {
         this->is_32bits = true;
         return LAYER_LOAD_IGNORED;
