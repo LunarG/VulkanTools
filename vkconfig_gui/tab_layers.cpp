@@ -34,8 +34,8 @@
 #include <chrono>
 #include <thread>
 
-TabLayers::TabLayers(MainWindow &window, std::shared_ptr<Ui::MainWindow> ui) : Tab(TAB_LAYERS_PATHS, window, ui) {
-    Configurator &configurator = Configurator::Get();
+TabLayers::TabLayers(MainWindow& window, std::shared_ptr<Ui::MainWindow> ui) : Tab(TAB_LAYERS_PATHS, window, ui) {
+    Configurator& configurator = Configurator::Get();
 
     this->ui->layers_progress->setValue(0);
     this->ui->layers_progress->setVisible(false);
@@ -51,11 +51,11 @@ TabLayers::TabLayers(MainWindow &window, std::shared_ptr<Ui::MainWindow> ui) : T
     this->connect(this->ui->layers_search, SIGNAL(textEdited(QString)), this, SLOT(on_search_textEdited(QString)));
     this->connect(this->ui->layers_search_clear, SIGNAL(clicked()), this, SLOT(on_search_clear_pressed()));
 
-    QShortcut *shortcut_search = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_F), this->ui->layers_list);
+    QShortcut* shortcut_search = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_F), this->ui->layers_list);
     this->connect(shortcut_search, SIGNAL(activated()), this, SLOT(on_focus_search()));
-    QShortcut *shortcut_browse = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_O), this->ui->layers_list);
+    QShortcut* shortcut_browse = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_O), this->ui->layers_list);
     this->connect(shortcut_browse, SIGNAL(activated()), this, SLOT(on_layers_browse_pressed()));
-    QShortcut *shortcut_reload = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_R), this->ui->layers_list);
+    QShortcut* shortcut_reload = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_R), this->ui->layers_list);
     this->connect(shortcut_reload, SIGNAL(activated()), this, SLOT(on_layers_reload_pressed()));
 
     this->ui->layers_list->installEventFilter(&window);
@@ -66,7 +66,7 @@ TabLayers::~TabLayers() {}
 void TabLayers::UpdateUI_LayersPaths(UpdateUIMode ui_update_mode) {
     (void)ui_update_mode;
 
-    Configurator &configurator = Configurator::Get();
+    Configurator& configurator = Configurator::Get();
 
     this->ui->layers_list->blockSignals(true);
 
@@ -74,10 +74,10 @@ void TabLayers::UpdateUI_LayersPaths(UpdateUIMode ui_update_mode) {
         case UPDATE_REBUILD_UI: {
             this->ui->layers_list->clear();
 
-            const std::set<LayerDisplay> &layer_display_list = configurator.layers.BuildLayerDisplayList();
+            const std::set<LayerDisplay>& layer_display_list = configurator.layers.BuildLayerDisplayList();
 
             for (auto it = layer_display_list.begin(), end = layer_display_list.end(); it != end; ++it) {
-                const Layer *layer = configurator.layers.Find(it->id, false);
+                const Layer* layer = configurator.layers.Find(it->id, false);
                 if (layer == nullptr) {
                     continue;
                 }
@@ -94,11 +94,11 @@ void TabLayers::UpdateUI_LayersPaths(UpdateUIMode ui_update_mode) {
                     }
                 }
 
-                QListWidgetItem *item = new QListWidgetItem;
+                QListWidgetItem* item = new QListWidgetItem;
                 item->setFlags(item->flags() | Qt::ItemIsSelectable);
                 item->setSizeHint(QSize(0, ITEM_HEIGHT));
 
-                LayerWidget *layer_widget = new LayerWidget(*layer);
+                LayerWidget* layer_widget = new LayerWidget(*layer);
                 this->connect(layer_widget, SIGNAL(itemChanged()), this, SLOT(on_paths_changed()));
                 this->connect(layer_widget, SIGNAL(itemToggled()), this, SLOT(on_paths_toggled()));
 
@@ -114,7 +114,7 @@ void TabLayers::UpdateUI_LayersPaths(UpdateUIMode ui_update_mode) {
 }
 
 void TabLayers::UpdateUI(UpdateUIMode ui_update_mode) {
-    const Configurator &configurator = Configurator::Get();
+    const Configurator& configurator = Configurator::Get();
 
     this->ui->layers_search_clear->setEnabled(!this->ui->layers_search->text().isEmpty());
     this->ui->layers_search->setFocus();
@@ -126,7 +126,7 @@ void TabLayers::UpdateUI(UpdateUIMode ui_update_mode) {
 
 void TabLayers::CleanUI() {}
 
-bool TabLayers::EventFilter(QObject *target, QEvent *event) {
+bool TabLayers::EventFilter(QObject* target, QEvent* event) {
     (void)target;
     (void)event;
 
@@ -134,7 +134,7 @@ bool TabLayers::EventFilter(QObject *target, QEvent *event) {
 }
 
 void TabLayers::on_paths_changed() {
-    Configurator &configurator = Configurator::Get();
+    Configurator& configurator = Configurator::Get();
 
     configurator.UpdateConfigurations();
     configurator.Override(OVERRIDE_AREA_ALL);
@@ -143,7 +143,7 @@ void TabLayers::on_paths_changed() {
 }
 
 void TabLayers::on_paths_toggled() {
-    Configurator &configurator = Configurator::Get();
+    Configurator& configurator = Configurator::Get();
 
     configurator.UpdateConfigurations();
     configurator.Override(OVERRIDE_AREA_ALL);
@@ -154,7 +154,7 @@ void TabLayers::on_paths_toggled() {
 void TabLayers::on_layers_append_pressed() { this->LoadLayersManifest(this->ui->layers_path_lineedit->text()); }
 
 void TabLayers::on_layers_browse_pressed() {
-    Configurator &configurator = Configurator::Get();
+    Configurator& configurator = Configurator::Get();
 
     const QString selected_path =
         QFileDialog::getExistingDirectory(this->ui->layers_browse_button, "Select Layer Manifests Folder...",
@@ -165,7 +165,7 @@ void TabLayers::on_layers_browse_pressed() {
 
 void TabLayers::on_focus_search() { this->ui->layers_search->setFocus(); }
 
-void TabLayers::on_search_textEdited(const QString &text) {
+void TabLayers::on_search_textEdited(const QString& text) {
     this->layer_filter = text.toStdString();
 
     this->ui->layers_search_clear->setEnabled(!text.isEmpty());
@@ -182,7 +182,14 @@ void TabLayers::on_search_clear_pressed() {
     this->UpdateUI_LayersPaths(UPDATE_REBUILD_UI);
 }
 
+// Reload the modified layer manifests found in all the layers search paths
 void TabLayers::on_layers_reload_pressed() {
+    const Configurator& configurator = Configurator::Get();
+
+    this->LoadLayers(configurator.layers.GatherInstalledLayerManifests(), Path());
+}
+
+void TabLayers::LoadLayers(const std::vector<InstalledLayerManifest>& manifests, const Path& folder) {
     this->ui->layers_search->setVisible(false);
     this->ui->layers_search_clear->setVisible(false);
     this->ui->layers_path_lineedit->setVisible(false);
@@ -190,29 +197,25 @@ void TabLayers::on_layers_reload_pressed() {
     this->ui->layers_reload_button->setVisible(false);
     this->ui->layers_progress->setVisible(true);
 
-    Path new_path = this->ui->layers_path_lineedit->text().toStdString();
-
-    Configurator &configurator = Configurator::Get();
+    Configurator& configurator = Configurator::Get();
 
     std::vector<int> layers_count(LAYER_LOAD_COUNT, 0);
     int layers_validation_failed_count = 0;
 
-    const std::vector<Path> &layers_paths = ::CollectLayersPaths(new_path);
-
-    this->ui->layers_progress->setMaximum(static_cast<int>(layers_paths.size()));
+    this->ui->layers_progress->setMaximum(static_cast<int>(manifests.size()));
     this->ui->layers_progress->setValue(0);
 
-    for (std::size_t i = 0, n = layers_paths.size(); i < n; ++i) {
-        const char *label = configurator.layers.validate_manifests ? "Validating" : "Loading";
+    for (std::size_t i = 0, n = manifests.size(); i < n; ++i) {
+        const char* label = configurator.layers.validate_manifests ? "Validating" : "Loading";
 
         this->ui->layers_progress->setFormat(
-            format("%s %s... - %d/%d files", label, layers_paths[i].AbsolutePath().c_str(), i + 1, layers_paths.size()).c_str());
+            format("%s %s... - %d/%d files", label, manifests[i].path.AbsolutePath().c_str(), i + 1, manifests.size()).c_str());
         this->ui->layers_progress->setValue(static_cast<int>(i + 1));
         this->ui->layers_progress->update();
 
         LayerValidated validated = LAYER_VALIDATE_NONE;
         LayerLoadStatus status =
-            configurator.layers.LoadLayers(layers_paths[i], LAYER_TYPE_EXPLICIT, configurator.mode, &validated);
+            configurator.layers.LoadLayers(manifests[i].path, manifests[i].type, configurator.mode, &validated);
         ++layers_count[status];
         if (validated == LAYER_VALIDATE_FAIL) {
             ++layers_validation_failed_count;
@@ -248,8 +251,8 @@ void TabLayers::on_layers_reload_pressed() {
         message.setIcon(QMessageBox::Information);
         message.setWindowTitle("Loading Layers Completed.");
         message.setText(text.c_str());
-        if (!new_path.Empty()) {
-            message.setInformativeText(format("From '%s' folder.", new_path.AbsolutePath().c_str()).c_str());
+        if (!folder.Empty()) {
+            message.setInformativeText(format("From '%s' folder.", folder.AbsolutePath().c_str()).c_str());
         }
         message.setCheckBox(new QCheckBox("Do not show again."));
         message.exec();
@@ -259,8 +262,8 @@ void TabLayers::on_layers_reload_pressed() {
     }
 }
 
-void TabLayers::LoadLayersManifest(const QString &selected_path) {
-    Configurator &configurator = Configurator::Get();
+void TabLayers::LoadLayersManifest(const QString& selected_path) {
+    Configurator& configurator = Configurator::Get();
 
     if (!selected_path.isEmpty()) {
         configurator.layers.last_layers_dir = selected_path.toStdString();
@@ -270,7 +273,14 @@ void TabLayers::LoadLayersManifest(const QString &selected_path) {
 
         configurator.layers.gui_added_layers_paths.insert(configurator.layers.last_layers_dir);
 
-        this->on_layers_reload_pressed();
+        // Only load the layer manifests of the added folder
+        std::vector<InstalledLayerManifest> manifests;
+        const std::vector<Path>& layers_paths = ::CollectLayersPaths(configurator.layers.last_layers_dir);
+        for (std::size_t i = 0, n = layers_paths.size(); i < n; ++i) {
+            manifests.push_back(InstalledLayerManifest{layers_paths[i], LAYER_TYPE_EXPLICIT});
+        }
+
+        this->LoadLayers(manifests, configurator.layers.last_layers_dir);
 
         this->UpdateUI_LayersPaths(UPDATE_REBUILD_UI);
     }

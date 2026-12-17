@@ -520,30 +520,42 @@ std::array<std::vector<Path>, LAYERS_PATHS_COUNT> LayerManager::BuildLayersSearc
     return paths;
 }
 
-// Find all installed layers on the system.
-void LayerManager::LoadAllInstalledLayers(ConfiguratorMode configurator_mode) {
+// Find all layer manifests in the layers search paths, each manifest listed once with the type of its first search path.
+std::vector<InstalledLayerManifest> LayerManager::GatherInstalledLayerManifests() const {
     const std::array<std::vector<Path>, LAYERS_PATHS_COUNT>& paths = this->BuildLayersSearchPaths();
 
     // The same directory is commonly found through several search paths (e.g. the registry, ${VULKAN_SDK} and the user
     // added paths). Loading a manifest file a second time always ends as LAYER_LOAD_UNMODIFIED, but only after parsing
     // the entire manifest which is very costly for large layers such as VK_LAYER_KHRONOS_validation.
-    std::set<Path> loaded_manifests;
+    std::set<Path> found_manifests;
+    std::vector<InstalledLayerManifest> result;
 
     for (std::size_t group_index = 0, group_count = paths.size(); group_index < group_count; ++group_index) {
-        const LayersPaths layers_path = static_cast<LayersPaths>(group_index);
+        const LayerType type = ::GetLayerType(static_cast<LayersPaths>(group_index));
 
         const std::vector<Path>& paths_group = paths[group_index];
         for (std::size_t i = 0, n = paths_group.size(); i < n; ++i) {
             const std::vector<Path>& layers_paths = ::CollectLayersPaths(paths_group[i]);
 
             for (std::size_t p = 0, o = layers_paths.size(); p < o; ++p) {
-                if (!loaded_manifests.insert(layers_paths[p]).second) {
-                    continue;  // Already loaded from a previous search path
+                if (!found_manifests.insert(layers_paths[p]).second) {
+                    continue;  // Already found in a previous search path
                 }
 
-                this->LoadLayers(layers_paths[p], ::GetLayerType(layers_path), configurator_mode);
+                result.push_back(InstalledLayerManifest{layers_paths[p], type});
             }
         }
+    }
+
+    return result;
+}
+
+// Find all installed layers on the system.
+void LayerManager::LoadAllInstalledLayers(ConfiguratorMode configurator_mode) {
+    const std::vector<InstalledLayerManifest>& manifests = this->GatherInstalledLayerManifests();
+
+    for (std::size_t i = 0, n = manifests.size(); i < n; ++i) {
+        this->LoadLayers(manifests[i].path, manifests[i].type, configurator_mode);
     }
 
     // this->ApplyLayerDescriptor();
@@ -604,6 +616,15 @@ LayerValidated LayerManager::Validate(const Path& layer_path, QString json_text,
 }
 
 LayerDescriptor LayerManager::GetDescriptor(const Path& layer_path, const std::string& layer_key) const {
+    // A layer already loaded has the up-to-date descriptor
+    for (std::size_t i = 0, n = this->available_layers.size(); i < n; ++i) {
+        const Layer& layer = this->available_layers[i];
+        if (layer.manifest_path == layer_path && layer.key == layer_key) {
+            return layer.descriptor;
+        }
+    }
+
+    // Otherwise use the descriptor stored by the previous Vulkan Configurator run
     auto it = layer_init.find(layer_path);
     if (it != layer_init.end()) {
         const std::vector<LayerDisplay>& data = it->second;
@@ -673,13 +694,8 @@ LayerLoadStatus LayerManager::LoadLayers(const Path& layer_path, LayerType type,
                 continue;
             }
 
-            LayerDescriptor descriptor = this->GetDescriptor(layer_path, key);
-
-            if (this->validate_manifests &&
-                (descriptor.last_modified != last_modified || descriptor.validated != LAYER_VALIDATE_PASS)) {
-                descriptor.validated = this->Validate(layer_path, json_text, configurator_mode);
-                descriptor.last_modified = last_modified;
-            }
+            const LayerDescriptor& descriptor =
+                this->UpdateDescriptor(layer_path, key, last_modified, json_text, configurator_mode);
 
             if (validated != nullptr && *validated != LAYER_VALIDATE_FAIL) {
                 *validated = descriptor.validated;
@@ -700,13 +716,8 @@ LayerLoadStatus LayerManager::LoadLayers(const Path& layer_path, LayerType type,
             return LAYER_LOAD_IGNORED;
         }
 
-        LayerDescriptor descriptor = this->GetDescriptor(layer_path, layer_key);
-
-        if (this->validate_manifests &&
-            (descriptor.last_modified != last_modified || descriptor.validated != LAYER_VALIDATE_PASS)) {
-            descriptor.validated = this->Validate(layer_path, json_text, configurator_mode);
-            descriptor.last_modified = last_modified;
-        }
+        const LayerDescriptor& descriptor =
+            this->UpdateDescriptor(layer_path, layer_key, last_modified, json_text, configurator_mode);
 
         if (validated != nullptr) {
             *validated = descriptor.validated;
@@ -718,6 +729,24 @@ LayerLoadStatus LayerManager::LoadLayers(const Path& layer_path, LayerType type,
     }
 
     return status;
+}
+
+LayerDescriptor LayerManager::UpdateDescriptor(const Path& layer_path, const std::string& layer_key,
+                                               const std::string& last_modified, const QString& json_text,
+                                               ConfiguratorMode configurator_mode) {
+    LayerDescriptor descriptor = this->GetDescriptor(layer_path, layer_key);
+
+    const bool modified = descriptor.last_modified != last_modified;
+
+    if (this->validate_manifests && (modified || descriptor.validated != LAYER_VALIDATE_PASS)) {
+        descriptor.validated = this->Validate(layer_path, json_text, configurator_mode);
+    } else if (modified) {
+        descriptor.validated = LAYER_VALIDATE_NONE;  // The previous validation result doesn't apply to the modified manifest
+    }
+
+    descriptor.last_modified = last_modified;
+
+    return descriptor;
 }
 
 LayerLoadStatus LayerManager::LoadLayer(const QJsonObject& json_layer_object, const Path& layer_path, LayerType type,
@@ -745,6 +774,10 @@ LayerLoadStatus LayerManager::LoadLayer(const QJsonObject& json_layer_object, co
         } else {
             status = LAYER_LOAD_UNMODIFIED;
         }
+
+        // Keep the descriptor of the loaded layer in sync with its manifest so the next reload only reloads further changes
+        duplicated_layer->descriptor.last_modified = layer.descriptor.last_modified;
+        duplicated_layer->descriptor.validated = layer.descriptor.validated;
     } else {
         this->available_layers.push_back(layer);
     }

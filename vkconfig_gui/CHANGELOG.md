@@ -45,6 +45,8 @@
 - Display the layer manifest last modified date in the *Vulkan Layers located on the system* list to identify layers with the same API version
 
 ### Fixes:
+- Fix *Reload all modified layer manifest* only reloading the last added layers folder instead of the layer manifests of all the layers search paths
+- Fix modified layer manifests not reloaded when layer manifest validation is disabled, and reloaded and validated on each reload when enabled
 - Fix macOS Dock icon remaining visible when Vulkan Configurator keeps running in the system tray
 - Fix layer manifests being validated on load when manifest validation is disabled
 - Fix layer settings tree ignoring the manifest `expanded` state by default and on settings reset

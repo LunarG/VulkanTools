@@ -22,6 +22,7 @@
 
 #include <QTemporaryDir>
 #include <QFile>
+#include <QDateTime>
 
 #include <gtest/gtest.h>
 
@@ -367,6 +368,130 @@ TEST(test_layer_manager, load_all_installed_same_path_twice) {
     ASSERT_TRUE(layer != nullptr);
     EXPECT_EQ(Path(manifest_path.toStdString()), layer->manifest_path);
     EXPECT_EQ(LAYER_TYPE_EXPLICIT, layer->type);
+}
+
+TEST(test_layer_manager, gather_installed_layer_manifests) {
+    qunsetenv("VULKAN_SDK");
+    qunsetenv("VK_LAYER_PATH");
+    qunsetenv("VK_ADD_LAYER_PATH");
+
+    QTemporaryDir layers_dir;
+    ASSERT_TRUE(layers_dir.isValid());
+    const QString manifest_path = layers_dir.filePath("VK_LAYER_LUNARG_reference_1_1_0.json");
+    ASSERT_TRUE(QFile::copy(":/layers/VK_LAYER_LUNARG_reference_1_1_0.json", manifest_path));
+
+    // The same layers directory is found through two search paths
+    qputenv("VK_LAYER_PATH", layers_dir.path().toUtf8());
+    qputenv("VK_ADD_LAYER_PATH", layers_dir.path().toUtf8());
+
+    LayerManager layer_manager;
+    const std::vector<InstalledLayerManifest>& manifests = layer_manager.GatherInstalledLayerManifests();
+
+    qunsetenv("VK_LAYER_PATH");
+    qunsetenv("VK_ADD_LAYER_PATH");
+
+    std::size_t found_count = 0;
+    for (std::size_t i = 0, n = manifests.size(); i < n; ++i) {
+        if (manifests[i].path == Path(manifest_path.toStdString())) {
+            ++found_count;
+            EXPECT_EQ(LAYER_TYPE_EXPLICIT, manifests[i].type);
+        }
+    }
+    EXPECT_EQ(1, found_count);
+}
+
+// Write a layer manifest, set its last modification time a number of seconds after 'base_time'
+static void WriteReloadManifest(const QString& path, const char* description, bool valid, const QDateTime& base_time, int seconds) {
+    QFile file(path);
+    ASSERT_TRUE(file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate));
+    file.write(format("{\n"
+                      "    \"file_format_version\": \"1.2.0\",\n"
+                      "    \"layer\": {\n"
+                      "        \"name\": \"VK_LAYER_LUNARG_reload_test\",\n"
+                      "        \"type\": \"GLOBAL\",\n"
+                      "        \"library_path\": \"VkLayer_reload_test.dll\",\n"
+                      "        \"api_version\": \"1.4.300\",\n"
+                      "        \"implementation_version\": \"1\",\n"
+                      "        %s"
+                      "        \"description\": \"%s\"\n"
+                      "    }\n"
+                      "}\n",
+                      valid ? "" : "\"not_a_layer_property\": true,\n", description)
+                   .c_str());
+    file.close();
+
+    ASSERT_TRUE(file.open(QIODevice::ReadWrite));
+    ASSERT_TRUE(file.setFileTime(base_time.addSecs(seconds), QFileDevice::FileModificationTime));
+}
+
+TEST(test_layer_manager, reload_modified_manifest) {
+    QTemporaryDir layers_dir;
+    ASSERT_TRUE(layers_dir.isValid());
+    const QString manifest_path = layers_dir.filePath("VK_LAYER_LUNARG_reload_test.json");
+    const QDateTime base_time = QDateTime::currentDateTime().addDays(-1);
+
+    LayerManager layer_manager;
+    layer_manager.validate_manifests = false;
+
+    WriteReloadManifest(manifest_path, "first", true, base_time, 0);
+    EXPECT_EQ(LAYER_LOAD_ADDED, layer_manager.LoadLayers(manifest_path.toStdString(), LAYER_TYPE_EXPLICIT, CONFIGURATOR_MODE_CMD));
+    EXPECT_EQ(LAYER_LOAD_UNMODIFIED,
+              layer_manager.LoadLayers(manifest_path.toStdString(), LAYER_TYPE_EXPLICIT, CONFIGURATOR_MODE_CMD));
+
+    // The modified manifest is reloaded once
+    WriteReloadManifest(manifest_path, "second", true, base_time, 10);
+    EXPECT_EQ(LAYER_LOAD_RELOADED,
+              layer_manager.LoadLayers(manifest_path.toStdString(), LAYER_TYPE_EXPLICIT, CONFIGURATOR_MODE_CMD));
+    EXPECT_EQ(LAYER_LOAD_UNMODIFIED,
+              layer_manager.LoadLayers(manifest_path.toStdString(), LAYER_TYPE_EXPLICIT, CONFIGURATOR_MODE_CMD));
+
+    const Layer* layer = layer_manager.FindFromManifest(manifest_path.toStdString(), true);
+    ASSERT_TRUE(layer != nullptr);
+    EXPECT_STREQ("second", layer->description.c_str());
+    EXPECT_EQ(1, layer_manager.Size());
+}
+
+TEST(test_layer_manager, reload_validate_modified_manifest) {
+    QTemporaryDir layers_dir;
+    ASSERT_TRUE(layers_dir.isValid());
+    const QString manifest_path = layers_dir.filePath("VK_LAYER_LUNARG_reload_test.json");
+    const QDateTime base_time = QDateTime::currentDateTime().addDays(-1);
+
+    LayerManager layer_manager;
+    layer_manager.validate_manifests = true;
+
+    WriteReloadManifest(manifest_path, "valid", true, base_time, 0);
+    LayerValidated validated = LAYER_VALIDATE_NONE;
+    EXPECT_EQ(LAYER_LOAD_ADDED,
+              layer_manager.LoadLayers(manifest_path.toStdString(), LAYER_TYPE_EXPLICIT, CONFIGURATOR_MODE_CMD, &validated));
+    EXPECT_EQ(LAYER_VALIDATE_PASS, validated);
+
+    // The modified manifest is reloaded and validated again
+    WriteReloadManifest(manifest_path, "invalid", false, base_time, 10);
+    EXPECT_EQ(LAYER_LOAD_RELOADED,
+              layer_manager.LoadLayers(manifest_path.toStdString(), LAYER_TYPE_EXPLICIT, CONFIGURATOR_MODE_CMD, &validated));
+    EXPECT_EQ(LAYER_VALIDATE_FAIL, validated);
+
+    const Layer* layer = layer_manager.FindFromManifest(manifest_path.toStdString(), true);
+    ASSERT_TRUE(layer != nullptr);
+    EXPECT_EQ(LAYER_VALIDATE_FAIL, layer->descriptor.validated);
+
+    EXPECT_EQ(LAYER_LOAD_UNMODIFIED,
+              layer_manager.LoadLayers(manifest_path.toStdString(), LAYER_TYPE_EXPLICIT, CONFIGURATOR_MODE_CMD, &validated));
+    EXPECT_EQ(LAYER_VALIDATE_FAIL, validated);
+
+    // A manifest modified while validation is disabled is validated once validation is enabled
+    layer_manager.validate_manifests = false;
+    WriteReloadManifest(manifest_path, "fixed", true, base_time, 20);
+    EXPECT_EQ(LAYER_LOAD_RELOADED,
+              layer_manager.LoadLayers(manifest_path.toStdString(), LAYER_TYPE_EXPLICIT, CONFIGURATOR_MODE_CMD, &validated));
+    EXPECT_EQ(LAYER_VALIDATE_NONE, validated);
+
+    layer_manager.validate_manifests = true;
+    EXPECT_EQ(LAYER_LOAD_UNMODIFIED,
+              layer_manager.LoadLayers(manifest_path.toStdString(), LAYER_TYPE_EXPLICIT, CONFIGURATOR_MODE_CMD, &validated));
+    EXPECT_EQ(LAYER_VALIDATE_PASS, validated);
+    EXPECT_EQ(LAYER_VALIDATE_PASS, layer->descriptor.validated);
 }
 
 TEST(test_layer_manager, LayerDisplay_same_version_different_paths) {
