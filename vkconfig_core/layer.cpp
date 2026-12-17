@@ -188,6 +188,14 @@ void Layer::FillPresetSettings(SettingDataSet& settings_data, const std::vector<
         settings_data.push_back(setting_meta->Instantiate());
 
         this->FillPresetSettings(settings_data, setting_meta->children);
+
+        // Settings may also depend on an enum or flags value, such as the log file of the validation layer
+        if (IsEnum(setting_meta->type) || IsFlags(setting_meta->type)) {
+            const SettingMetaEnumeration* setting_meta_enum = static_cast<const SettingMetaEnumeration*>(setting_meta);
+            for (std::size_t j = 0, o = setting_meta_enum->enum_values.size(); j < o; ++j) {
+                this->FillPresetSettings(settings_data, setting_meta_enum->enum_values[j].settings);
+            }
+        }
     }
 }
 
