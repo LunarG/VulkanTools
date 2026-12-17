@@ -15,7 +15,8 @@
  * limitations under the License.
  */
 
-// Test driver for vkconfig-gui on macOS, loaded with DYLD_INSERT_LIBRARIES into a locally built vkconfig-gui.
+// Test driver for vkconfig-gui on macOS and Linux, loaded into a locally built vkconfig-gui with DYLD_INSERT_LIBRARIES on
+// macOS and LD_PRELOAD on Linux. On Linux, this file is compiled as C++ (build_driver_linux.sh).
 //
 // It answers one JSON request per line on the local socket named by VKC_DRIVER_SOCKET. Everything happens inside the
 // vkconfig-gui process, on the GUI thread, so neither the Accessibility nor the Screen Recording permission is needed.
@@ -26,7 +27,9 @@
 
 #include <cstdlib>
 
+#ifdef __APPLE__
 #import <AppKit/AppKit.h>
+#endif
 
 static QHash<int, QPointer<QWidget>> widgets_by_id;
 static int next_id = 1;
@@ -135,6 +138,7 @@ static void Walk(QWidget* widget, int depth, QJsonArray& out) {
     }
 }
 
+#ifdef __APPLE__
 // Qt shows message boxes as native NSAlert on macOS: the alert has its own buttons, and it overwrites the state of the Qt
 // check box when it closes. Click the native control when there is one.
 static bool ClickNativeButton(NSView* view, NSString* title) {
@@ -154,6 +158,10 @@ static bool ClickNativeButton(const QString& title) {
     }
     return false;
 }
+#else
+// Message boxes are Qt widgets on Linux
+static bool ClickNativeButton(const QString&) { return false; }
+#endif
 
 // Rows of the layer settings tree, with the widgets that edit each setting
 static void WalkTree(QTreeWidget* tree, QTreeWidgetItem* parent, const QString& path, QJsonArray& out) {
@@ -204,6 +212,39 @@ static void SendText(QWidget* widget, const QString& text) {
 // Actions are posted to the event loop: an action that opens a modal dialog must not block the reply.
 static void Later(std::function<void()> function) { QTimer::singleShot(0, qApp, function); }
 
+// Chooses an item of the next menu shown, as a user would with the keyboard, then removes itself
+class MenuPicker : public QObject {
+   public:
+    explicit MenuPicker(const QString& text) : text(text) {}
+    static QString last_result;
+
+   protected:
+    bool eventFilter(QObject* watched, QEvent* event) override {
+        auto* menu = qobject_cast<QMenu*>(watched);
+        if (menu == nullptr || event->type() != QEvent::Show) return false;
+        last_result = "menu item not found or disabled";
+        for (QAction* action : menu->actions()) {
+            if (action->isSeparator() || !action->text().contains(this->text)) continue;
+            if (!action->isEnabled()) break;
+            last_result = action->text();
+            QTimer::singleShot(0, menu, [menu, action] {
+                menu->setActiveAction(action);
+                QKeyEvent press(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+                QApplication::sendEvent(menu, &press);
+            });
+            break;
+        }
+        if (!last_result.contains(this->text)) QTimer::singleShot(0, menu, &QMenu::close);
+        qApp->removeEventFilter(this);
+        deleteLater();
+        return false;
+    }
+
+   private:
+    QString text;
+};
+QString MenuPicker::last_result;
+
 static QJsonObject HandleRequest(const QJsonObject& request) {
     const QString command = request["cmd"].toString();
     QJsonObject reply{{"ok", true}};
@@ -214,6 +255,29 @@ static QJsonObject HandleRequest(const QJsonObject& request) {
             if (widget->isVisible()) windows.append(Describe(widget));
         }
         reply["windows"] = windows;
+        return reply;
+    }
+
+    // Every QWindow, including those without a widget: Qt quits on the last window closed only when none of them is visible
+    if (command == "qwindows") {
+        QJsonArray windows;
+        for (QWindow* window : QGuiApplication::topLevelWindows()) {
+            windows.append(QJsonObject{{"class", window->metaObject()->className()},
+                                       {"name", window->objectName()},
+                                       {"title", window->title()},
+                                       {"visible", window->isVisible()},
+                                       {"type", static_cast<int>(window->type())}});
+        }
+        reply["windows"] = windows;
+        reply["quit_on_last_window_closed"] = QGuiApplication::quitOnLastWindowClosed();
+        reply["quit_lock_enabled"] = QCoreApplication::isQuitLockEnabled();
+        return reply;
+    }
+
+    // Item chosen in the last menu by "context" with "action", or why none was
+    if (command == "menu_result") {
+        reply["result"] = MenuPicker::last_result;
+        MenuPicker::last_result.clear();
         return reply;
     }
 
@@ -304,6 +368,9 @@ static QJsonObject HandleRequest(const QJsonObject& request) {
         auto* list = qobject_cast<QListWidget*>(widget);
         QPoint position = widget->rect().center();
         if (list != nullptr) position = list->visualItemRect(list->item(request["row"].toInt())).center();
+        // On Linux, the menu is closed right after it opens when no real input event opened it, so it can't be clicked
+        // later: with "action", the first item containing that text is chosen as soon as the menu is shown.
+        if (request.contains("action")) qApp->installEventFilter(new MenuPicker(request["action"].toString()));
         Later([widget, position] {
             if (!widget) return;
             QContextMenuEvent event(QContextMenuEvent::Mouse, position, widget->mapToGlobal(position));
@@ -312,7 +379,8 @@ static QJsonObject HandleRequest(const QJsonObject& request) {
     } else if (command == "button") {
         auto* box = qobject_cast<QMessageBox*>(widget);
         for (QAbstractButton* button : box == nullptr ? QList<QAbstractButton*>() : box->buttons()) {
-            if (button->text().remove('&') == request["text"].toString()) {
+            // The KDE platform theme names the buttons "&Ok" instead of "OK"
+            if (button->text().remove('&').compare(request["text"].toString().remove('&'), Qt::CaseInsensitive) == 0) {
                 if (request["check"].toBool() && box->checkBox() != nullptr && !ClickNativeButton(box->checkBox()->text())) {
                     box->checkBox()->setChecked(true);
                 }
@@ -368,7 +436,7 @@ static QJsonObject HandleRequest(const QJsonObject& request) {
             return {{"ok", false}, {"error", "unsupported widget"}};
         }
     } else if (command == "move_row") {
-        // Qt runs a native drag session on macOS, which needs real mouse input. This moves the row in the model and sends
+        // Qt runs a drag session (native on macOS, a nested event loop on Linux), which needs real mouse input. This moves the row in the model and sends
         // the event vkconfig reacts to at the end of a drag: it covers the reordering code, not the mouse drag itself.
         auto* list = qobject_cast<QListWidget*>(widget);
         const int from = request["from"].toInt();
@@ -411,7 +479,8 @@ static void StartServer() {
 __attribute__((constructor)) static void Load() {
     // Do not load the driver in the processes vkconfig starts (vulkaninfo, vkcube...)
     unsetenv("DYLD_INSERT_LIBRARIES");
-    // Qt file dialogs, unlike the macOS ones, can be filled by object name
+    unsetenv("LD_PRELOAD");
+    // Qt file dialogs, unlike the native ones, can be filled by object name
     if (getenv("VKC_DRIVER_QT_DIALOGS") != nullptr) QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
 }
 // Runs once QCoreApplication exists, before main() shows any window

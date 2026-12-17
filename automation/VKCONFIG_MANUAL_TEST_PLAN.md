@@ -1,15 +1,16 @@
 # Vulkan Configurator Manual Test Plan
 
-This plan is executed and verified by Claude alone, on Windows or macOS, with no step for a person. Claude decides each case from files, the registry (Windows), CLI output, the Vulkan Loader's behavior, or text read from the GUI:
+This plan is executed and verified by Claude alone, on Windows, macOS or Linux, with no step for a person. Claude decides each case from files, the registry (Windows), CLI output, the Vulkan Loader's behavior, or text read from the GUI:
 
 - **Windows**: the GUI is driven through Windows UI Automation and guarded mouse input.
-- **macOS**: the GUI is driven by a test library loaded in a local build of `vkconfig-gui` ([`macos/vkconfig_driver.mm`](macos/vkconfig_driver.mm)), through Python helpers ([`macos/vkdrive.py`](macos/vkdrive.py)). It needs neither the Accessibility nor the Screen Recording permission.
+- **macOS**: the GUI is driven by a test library loaded in a local build of `vkconfig-gui` ([`unix/vkconfig_driver.mm`](unix/vkconfig_driver.mm)), through Python helpers ([`unix/vkdrive.py`](unix/vkdrive.py)). It needs neither the Accessibility nor the Screen Recording permission.
+- **Linux**: the same test library and helpers, loaded with `LD_PRELOAD`. It works the same with Wayland and X11.
 
-The cases of section 3 are written for Windows. They apply to macOS with the translation of section 2.6; a **macOS** line in a case gives what differs.
+The cases of section 3 are written for Windows. They apply to macOS and Linux with the translation of sections 2.6 and 2.7; a **macOS** or **Linux** line in a case gives what differs.
 
 Cases tagged **[image check]** are decided by Claude reading a PNG capture of the vkconfig window (`Save-VkWindowPng` on Windows, section 2.3; `Gui.grab()` on macOS, section 2.6), for example to check colors or readability.
 
-Out of scope because Claude cannot verify them in this setup: high-DPI scaling (a system display setting), tooltip wording (not exposed to UI Automation), a real mouse drag on macOS (B5), and Linux behavior (no helpers).
+Out of scope because Claude cannot verify them in this setup: high-DPI scaling (a system display setting), tooltip wording (not exposed to UI Automation), a real mouse drag on macOS and Linux (B5), and the click on the system tray icon on macOS and Linux (I2).
 
 ## 1. Reference: what Vulkan Configurator writes
 
@@ -22,7 +23,7 @@ Out of scope because Claude cannot verify them in this setup: high-DPI scaling (
 | Layer settings (per executable) | `<executable working folder>\vk_layer_settings.txt` | same | same |
 | Registry (Windows only) | `HKCU\SOFTWARE\Khronos\Vulkan\LoaderSettings` and `...\Vulkan\Settings`, value name = file path, `REG_DWORD 0`. **HKLM** instead when vkconfig runs elevated. | n/a | n/a |
 | Window layout, last folders (`QSettings`) | `HKCU\SOFTWARE\LunarG` | `com.lunarg.vkconfig` preferences (`defaults export com.lunarg.vkconfig -`) | `~/.config/LunarG/vkconfig.conf` |
-| Single instance lock | named pipe, gone with the process | `$TMPDIR/vkconfig_single_instance` socket file | `/tmp/vkconfig_single_instance` socket file |
+| Single instance lock | named pipe, gone with the process | `$TMPDIR/vkconfig_single_instance` socket file | `$TMPDIR/vkconfig_single_instance` socket file, `/tmp` when `TMPDIR` is not set |
 
 Sources: `vkconfig_core/path.cpp`, `vkconfig_core/configurator.cpp` (`WriteLoaderSettings`, `Override`, `Surrender`, `Reset`), `vkconfig_core/registry.cpp`.
 
@@ -53,7 +54,7 @@ Tests change **machine-wide** Vulkan Loader state for the current user. Run them
 
 **Run a single Vulkan Configurator instance at a time.** Every instance writes the same loader and layer settings files, so a second one silently replaces the configuration of the first. Before each case, check that no other `vkconfig-gui` is running, including one hidden in the system tray and one left by a failed case. Only case A4 starts a second instance, to check that vkconfig refuses it.
 
-Sections 2.1 to 2.5 are for Windows. On macOS, use section 2.6 instead, and read the rules of 2.5 that are not about UI Automation or PowerShell.
+Sections 2.1 to 2.5 are for Windows. On macOS, use section 2.6 instead, on Linux sections 2.6 and 2.7, and read the rules of 2.5 that are not about UI Automation or PowerShell.
 
 ### 2.1 Preflight (run once)
 
@@ -182,7 +183,7 @@ export VKC_BUILD="$PWD/build"
 export VULKAN_SDK="$HOME/VulkanSDK/<version>/macOS"
 export VKC_DRIVER="$VKC_TEST_ROOT/vkconfig_driver.dylib"
 mkdir -p "$VKC_TEST_ROOT"
-automation/macos/build_driver.sh "$HOME/Qt/<version>/macos" "$VKC_DRIVER"
+automation/unix/build_driver_macos.sh "$HOME/Qt/<version>/macos" "$VKC_DRIVER"
 ```
 
 Record the same information as in 2.1, with `sw_vers`, `vulkaninfo --summary` and the driver in use (KosmicKrisp or MoltenVK).
@@ -197,7 +198,7 @@ No backup step is needed:
 
 ```python
 import sys
-sys.path.insert(0, "automation/macos")
+sys.path.insert(0, "automation/unix")
 from vkdrive import *
 
 reset()                                            # vkconfig reset --hard
@@ -215,7 +216,7 @@ print(gui.close())                                 # exit code
 | `Get-ActiveLayers` | `active_layers()`, or `active_layers(<executable>, cwd=<folder>)` |
 | Registry checks | none: check that the files exist, `os.path.exists(LOADER)` and `os.path.exists(LAYER)` |
 | Seed `vkconfig.json` | `seed(lambda state: ...)` with vkconfig closed. Start and close the GUI once after `reset()` to create the file |
-| UI Automation patterns | `gui.get`, `gui.set`, `gui.click`, `gui.tab`, `gui.context`, `gui.message`, by Qt object name |
+| UI Automation patterns | `gui.get`, `gui.set`, `gui.click`, `gui.tab`, `gui.context`, `gui.message`, by Qt object name. `gui.send("tree", name=...)` lists the child widgets, `gui.send("qwindows")` every Qt window |
 | `Get-Process vkconfig-gui`, `CloseMainWindow()` | `gui.p.poll() is None`, `gui.close()` |
 | `Save-VkWindowPng` | `gui.grab(path)` |
 | `vkcube.exe`, `vulkaninfo.exe` | `/Applications/vkcube.app/Contents/MacOS/vkcube` (`CUBE`), `$VULKAN_SDK/bin/vulkaninfo` (`INFO`) |
@@ -232,6 +233,55 @@ print(gui.close())                                 # exit code
 - After a hard reset, the CLI lists *Discard Ordering and Enabling Layers* only once the GUI has run (cause not known).
 - The unit tests pass with `VULKAN_SDK` unset. With it set, `test_executable_manager` fails when the SDK has no `vkcube` in `bin`.
 
+### 2.7 Linux
+
+Use the helpers of section 2.6, with these differences.
+
+#### Build and set up
+
+Build the commit under test with CMake, Debug, with the Qt of the distribution or of the Qt installer. The driver can't be loaded in the `vkconfig-gui` of the SDK, which is linked with a static Qt.
+
+```bash
+export VKC_TEST_ROOT=/tmp/vkc
+export VKC_BUILD="$PWD/build"
+export VKC_DRIVER="$VKC_TEST_ROOT/vkconfig_driver.so"
+source ~/vulkan/<version>/setup-env.sh              # the SDK under test, installed from the .tar.xz
+mkdir -p "$VKC_TEST_ROOT"
+automation/unix/build_driver_linux.sh "$(grep ^Qt6_DIR build/CMakeCache.txt | cut -d= -f2)" "$VKC_DRIVER"
+```
+
+A shell started before the SDK was installed keeps the variables of the previous SDK, and `setup-env.sh` prepends to them: `PATH` and `VK_ADD_LAYER_PATH` then hold both SDKs. Set `VULKAN_SDK`, `PATH`, `LD_LIBRARY_PATH` (`$VULKAN_SDK/lib/VulkanLoader/lib`) and `VK_ADD_LAYER_PATH` (`$VULKAN_SDK/share/vulkan/explicit_layer.d`) explicitly instead.
+
+Record the same information as in 2.1, with `/etc/os-release`, the desktop and session type (`XDG_CURRENT_DESKTOP`, `XDG_SESSION_TYPE`), the locale (`LANG`, `LC_NUMERIC`) and the Qt version.
+
+#### Isolation, backup and restore
+
+No backup step is needed: `vkdrive.py` sets `HOME` and `TMPDIR` in `VKC_TEST_ROOT`, and removes `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME` and `XDG_CACHE_HOME`, so every file of section 1, the `QSettings` file and the single instance lock are in `VKC_TEST_ROOT`. At the end, check that no `vkconfig-gui` is left and that nothing under `~/.local/share/vulkan` and `~/.config/LunarG` changed during the run (`find ... -newermt <start time>`).
+
+The unit tests are not isolated: they run with the real `HOME` and create and delete files in `~/.local/share/vulkan/lunarg-vkconfig/configurations`.
+
+#### Differences with macOS
+
+| macOS | Linux |
+|---|---|
+| `DYLD_INSERT_LIBRARIES` | `LD_PRELOAD` |
+| `vkconfig_gui/vkconfig-gui.app/Contents/MacOS/vkconfig-gui` | `vkconfig_gui/vkconfig-gui` (`APP`) |
+| `/Applications/vkcube.app/Contents/MacOS/vkcube` | `$VULKAN_SDK/bin/vkcube` (`CUBE`) |
+| `com.lunarg.vkconfig` preferences | `HOME/.config/LunarG/vkconfig.conf`, isolated |
+
+#### Rules learned from running the plan on Linux
+
+- `vkdrive.py` runs the processes under test with English messages (`LANGUAGE=en`, `LANG=C.UTF-8`), since the platform theme translates the message box buttons, but it keeps the `LC_*` variables of the user: run the plan with a locale that uses a decimal comma, such as `LC_NUMERIC=fr_FR.UTF-8`, at least once (C5).
+- It keeps `VK_ADD_LAYER_PATH`: the Vulkan Loader finds the layers of an SDK installed from the `.tar.xz` only through it.
+- With the KDE platform theme, the message box buttons are named `&Ok` and `&Cancel`; `gui.message("OK")` matches them, the driver ignores the case and `&`.
+- **A menu opened without real input closes at once**, with Wayland, X11 and the `offscreen` platform alike. `gui.context(configuration, action)` gives the action to the driver, which chooses it as soon as the menu is shown. Menus can't be listed.
+- The label of a list setting is hidden while its field has text: find the row first, then type the entry with `gui.send("set", id=<field id>, value=..., enter=True)`.
+- With the *All Enabled Vulkan Executables* scope, `configurations_list` is disabled while the executable selected in `configurations_executable_list` is disabled: select an enabled one first.
+- The window of another application, such as vkcube, can't be captured on Wayland without a screen capture. To see what an application draws, enable `VK_LAYER_LUNARG_screenshot` for it (`VK_LOADER_LAYERS_ENABLE=*screenshot`, `VK_SCREENSHOT_FRAMES`, `VK_SCREENSHOT_DIR`) and read the `.ppm` file, converted to PNG.
+- When `${VULKAN_SDK}/bin` has no `vulkaninfo` or `vkcube`, vkconfig uses the ones of `/usr/bin` (Fedora `vulkan-tools` package): K3 needs a machine without them, and `test_executable` and `test_executable_manager` fail with them.
+- Error exit codes are 255 (-1).
+- Don't stop a test instance with `pkill -f vkconfig-gui`: the pattern also matches the shell that runs the command. Use `gui.kill()`.
+
 ## 3. Test cases
 
 Format: **Steps** (GUI or CLI), **Expect**, **Verify** (commands whose output decides pass/fail).
@@ -247,7 +297,7 @@ Format: **Steps** (GUI or CLI), **Expect**, **Verify** (commands whose output de
 **A2. State persists across restart**
 - Steps: in *Vulkan Layers Configuration*, select *Validation*; switch to *Preferences* tab; close vkconfig; relaunch.
 - Expect: *Validation* still selected; same tab restored.
-- Verify: `Get-VkconfigState | ConvertTo-Json -Depth 10 | Select-String Validation` matches before and after relaunch. After the relaunch, the selected `TabItem` is *Preferences* (`gui.get("tab_widget")` on macOS), and `interface.active_tab` in `vkconfig.json` is not the *Vulkan Layers Configuration* tab.
+- Verify: `Get-VkconfigState | ConvertTo-Json -Depth 10 | Select-String Validation` matches before and after relaunch. *Validation* is also the configuration selected after a hard reset, so this half of the check only proves that the selection is not lost. After the relaunch, the selected `TabItem` is *Preferences* (`gui.get("tab_widget")` on macOS), and `interface.active_tab` in `vkconfig.json` is not the *Vulkan Layers Configuration* tab.
 
 **A3. Soft reset keeps user configurations, hard reset removes them**
 - Steps: create a user configuration (duplicate *Validation* as `TestCfg`); run `vkconfig reset --soft`; check; run `vkconfig reset --hard`; check.
@@ -281,6 +331,7 @@ Format: **Steps** (GUI or CLI), **Expect**, **Verify** (commands whose output de
 - Verify: `VK_LAYER_LUNARG_monitor` has `control` = `on` in loader settings; `Get-ActiveLayers` contains `VK_LAYER_LUNARG_monitor`; start `vkcube --suppress_popups`, wait 4 s, check that the frame rate is displayed, then close vkcube.
 - Where the frame rate is displayed depends on the layer version. With SDK 1.4.363.1, it is in the window title: `(Get-Process vkcube).MainWindowTitle` contains `FPS =`. With SDK 1.4.370.0-beta1, the title stays `Vulkan Cube` and the layer draws it in the image **[image check]**: capture the vkcube window with the `PrintWindow` code of section 2.3, using the window of the `vkcube` process, and read the `FPS` line.
 - **macOS**: the window title doesn't change, the layer draws the frame rate in the image. Check `active_layers(CUBE)`. The overlay itself needs a screen capture of vkcube: without the Screen Recording permission, record *Needs review*.
+- **Linux**: run vkcube with `VK_LAYER_LUNARG_screenshot` (section 2.7) and read the saved frame **[image check]**.
 
 **B3. Disable All Vulkan Layers**
 - Steps: select *Disable All Vulkan Layers*.
@@ -312,17 +363,21 @@ For each case: select a user configuration with `VK_LAYER_KHRONOS_validation` en
 | C1 | bool | toggle a boolean setting | line `khronos_validation.<key> = true/false` flips |
 | C2 | enum | change an enum setting | line value matches the enum token |
 | C3 | flags | tick two flags | value contains both tokens, comma-separated |
-| C4 | int | enter `42`, then `2147483648`, `99999999999`, `abc`, `-`, `0x` and an empty value, then `0x1F` | `42` is written; each of the others shows a message, except `0x1F` which is written as `31`. *Yes* writes the default value. No unrelated number is written (`99999999999` was written as `1215752191`, `-` and `0x1F` as `0`) |
+| C4 | int | enter `42`, then `2147483648`, `99999999999`, `abc`, `-`, `0x` and an empty value, then `0x1F`. Type the values as keys, and after each message answered *No*, change another setting to force a write | `42` is written; each of the others shows a message, except `0x1F` which is written as `31`. *Yes* writes the default value. No unrelated number is written, also with the next write (`99999999999` was written as `1215752191`, `-` and `0x1F` as `0`, and later as `999999999`, the part of it typed before it was out of range) |
 | C5 | float | enter a decimal value, then invalid ones (`abc`, `-`, `.`), and answer *Yes* | written value parses to the same float; each invalid value shows a message; *Yes* writes the default value to the file, not only to the field |
 | C6 | string | enter text with spaces | value written unchanged |
 | C7 | list | add and remove list entries | value lists exactly the remaining entries |
 | C8 | filesystem | enter a log file path | path written. vkconfig doesn't create the directory |
 | C9 | frames | enter `0-5,10` style value | value written unchanged; invalid input (`abc`, `5-`, `1,,2`) rejected, with a message quoting the entered value |
-| C10 | reset | change three settings, restart vkconfig, then click the layer setting reset button | the button stays enabled after each change and after the restart; all settings return to manifest defaults: `Get-LayerSettings` matches a baseline captured before C1 with `vkconfig settings --generate txt --configuration <cfg> --output "$env:TEMP\baseline.txt"` |
+| C10 | reset | change three settings, one of them under a flag value such as *Debug Action > Log Message > Log Filename*, restart vkconfig, then click the layer setting reset button | the button stays enabled after each change and after the restart; all settings return to manifest defaults: `Get-LayerSettings` matches a baseline captured before C1 with `vkconfig settings --generate txt --configuration <cfg> --output "$env:TEMP\baseline.txt"`. Compare only the lines of the layer that was reset (`khronos_validation.`) |
 | C11 | preset | choose a layer preset, then reset | preset label shows the preset name, not *User-Defined Settings*, when defaults match a preset (3.5.3 fix): read the `ValuePattern` value of `configurations_presets` |
 | C12 | external file toggle | toggle the single "external `vk_layer_settings.txt`" action (3.5.3) | turning it on writes the content of the external file to the global file **at once**; turning it off restores the settings of the configuration at once, with nothing left from the external file. Change a few settings first: using the reset button while the external file is on must not lose them |
 
-**C5 and C9**: no layer of the SDK has a float or frames setting any more. Use the reference layer of the repository: copy `vkconfig_core/test/layers/VK_LAYER_LUNARG_reference_1_2_1.json` to a folder, remove its `platforms` and `dependence` entries, set an absolute `library_path` to an existing layer library, and add the folder as in E1. The settings are in the file once the layer is set to *Enable*.
+**C5**: on Linux and macOS, run it with a locale that uses a decimal comma (`LC_NUMERIC=fr_FR.UTF-8`): the file must hold `80.250000`, not `80,250000`.
+
+**C6**: the validation layer has no string setting: use *Output Range* of the API dump layer.
+
+**C5 and C9**: no layer of the SDK has a float or frames setting any more. Use the reference layer of the repository: copy `vkconfig_core/test/layers/VK_LAYER_LUNARG_reference_1_2_1.json` to a folder, remove its `platforms` and `dependence` entries, set an absolute `library_path` to an existing layer library, and add the folder as in E1. The settings are in the file once the layer is set to *Enable*. The tree shows only `float_required_only` and `frames_required_only`, both labeled *Float* and *Frames*.
 
 **C13. CLI parity for layer settings**
 - Steps: after C1–C9, run `vkconfig settings --generate txt --configuration <cfg> --output "$env:TEMP\cli_settings.txt"`.
@@ -403,7 +458,7 @@ For each case: select a user configuration with `VK_LAYER_KHRONOS_validation` en
 - Verify: `stderr_log` in loader settings lists the selected levels; running `vulkaninfo --summary` (without `VK_LOADER_DEBUG`) prints loader messages (`LAYER:` lines). After unchecking, `stderr_log` is gone.
 
 **G2. Documentation generation**
-- Steps: `vkconfig settings --generate html|markdown|bash|bat|hpp|hxx --configuration Validation --output-dir "$env:TEMP\vkgen_<mode>"` (one directory per mode). `vkconfig doc` is deprecated and exits 1.
+- Steps: `vkconfig settings --generate html|markdown|bash|bat|hpp|hxx --configuration Validation --output-dir "$env:TEMP\vkgen_<mode>"` (one directory per mode). `vkconfig doc` is deprecated and exits with an error.
 - Verify: each expected file exists and is non-empty; the `.hpp` compiles: `cl /c /std:c++17 /I"$env:VULKAN_SDK\Include" <a .cpp that includes it>`.
 - The output directories must exist: vkconfig doesn't create them, and fails with a non-zero exit code.
 - **macOS**: compile both headers with `clang++ -std=c++17 -fsyntax-only -I"$VULKAN_SDK/include"`.
@@ -443,6 +498,7 @@ Each case seeds state while vkconfig is closed (rules in 2.5), then runs one GUI
 - Verify: first case shows a *vulkaninfo not found* message box naming the missing path, with *Do not show again.*; after OK the main window works and the exit code is 0. Second case: no crash on either start.
 - The message appears when opening a *VulkanInfo* mode of the *Diagnostics* tab, not at startup.
 - **macOS**: the subfolder is named `bin`.
+- **Linux**: the subfolder is named `bin`. vkconfig falls back to `/usr/bin/vulkaninfo`: the message only appears without it.
 
 **K4. Applications output log display mode persists** (`9a213fa27`)
 - Steps: seed `interface.APPLICATIONS.stdout_display` = `STREAM`; start and close the GUI.
@@ -460,6 +516,11 @@ Each case seeds state while vkconfig is closed (rules in 2.5), then runs one GUI
 - Steps: set `VK_LOADER_DRIVERS_DISABLE=*`; run `vkconfig layers --list`, then start the GUI.
 - Verify: CLI prints `Cannot find any Vulkan Physical Devices. Please install a Vulkan driver.` and exits non-zero; the GUI shows a *Vulkan Configurator failed to start...* message box with the same text and exits after OK (exit code -1), with no crash dialog.
 - **macOS**: the exit code is 255, and the message also says that the SDK must be installed with *System Global Installation*.
+- **Linux**: the exit code is 255.
+
+**K9. Command line without a display** (Linux)
+- Steps: run `vkconfig version` and `vkconfig layers --list` with `DISPLAY` and `WAYLAND_DISPLAY` unset.
+- Verify: both print their output and exit with 0. The command line used to abort, silently in a Release build.
 
 **K8. Layer manifest validation is off by default** (`64c19119c`)
 - Steps: after `vkconfig reset --hard`, start the GUI and open *Preferences*.
@@ -471,6 +532,7 @@ Each case seeds state while vkconfig is closed (rules in 2.5), then runs one GUI
 - Steps: with vkconfig closed, seed `interface.PREFERENCES.current_theme_mode` = `Light`; start the GUI; select each tab and capture it with `Save-VkWindowPng`; close. Repeat with `Dark`, then restore `Auto`.
 - Verify: the value is kept after exit; in every capture the background matches the theme (light or dark) and all labels, list items, values and button icons are legible against their background, with no text drawn in the background color.
 - **macOS**: `gui.grab()` captures the window without its title bar.
+- **Linux**: the theme follows the desktop color scheme: *Force Light Theme* and *Force Dark Theme* only change the icons, and vkconfig warns about it when the theme is changed in *Preferences*. Compare the captures of both themes, and check the icons against the background of the desktop scheme.
 
 **I2. System tray** — check `preferences_keep_running`; close the main window with `CloseMainWindow()`.
 - Steps for the tray menu: find vkconfig's button in the taskbar notification area with UI Automation (Explorer process), right-click it with the guarded mouse input, then use the menu, which is a top-level window of the vkconfig process.
@@ -478,17 +540,18 @@ Each case seeds state while vkconfig is closed (rules in 2.5), then runs one GUI
 - *Quit Vulkan Configurator* in the tray menu exits with code 0 and removes both override files.
 - Use *Quit* with the main window hidden, then with the main window open. It exits without a message in both cases. Closing the main window still shows the *Vulkan Configurator will remain in the system tray* message.
 - **macOS**: `gui.send("tray")` lists the tray menu and `gui.send("tray", text="Quit")` triggers an item. The menu is called directly, so the click on the menu bar icon is not covered.
+- **Linux**: the same helpers. Make each choice of the tray menu while the main window is closed: vkconfig must keep running with the override.
 
 **I3. Applications tab launcher** — select `vkcube` in `launch_executable_list`, set arguments by typing into `launch_options_args_edit` (keys, not `ValuePattern`: vkconfig saves on user edits only), press `launch_button`; exit vkconfig; relaunch.
 - Verify: the `launch_log_text` value shows the loader/layer log; arguments are kept after restart (3.5.2 fix): present in `vkconfig.json`.
-- The log is displayed when the application exits: add `--c 200` so that vkcube stops by itself.
+- The log is displayed when the application exits: add `--c 200` so that vkcube stops by itself. It holds the loader and layer messages only when the loader log is enabled (G1); otherwise, check the output of vkcube.
 
 ## 4. Running with Claude
 
-1. Ask Claude to run section 2.1 (2.6 on macOS) and record the environment.
-2. For each case, Claude performs the GUI steps with the helpers of section 2.5 (2.6 on macOS), one vkconfig instance at a time, then runs the **Verify** commands. **[image check]** cases add a window capture that Claude reads.
+1. Ask Claude to run section 2.1 (2.6 on macOS, 2.7 on Linux) and record the environment.
+2. For each case, Claude performs the GUI steps with the helpers of section 2.5 (2.6 on macOS and Linux), one vkconfig instance at a time, then runs the **Verify** commands. **[image check]** cases add a window capture that Claude reads.
 3. Claude records the result in the table below with the command output that decided it. Any case that needed a judgment call is marked *Needs review*, not *Pass*.
-4. Claude runs section 2.4 at the end and confirms the backup was restored. On macOS, Claude confirms that `defaults export com.lunarg.vkconfig -` is the same as before, and that no `vkconfig-gui` is left running.
+4. Claude runs section 2.4 at the end and confirms the backup was restored. On macOS, Claude confirms that `defaults export com.lunarg.vkconfig -` is the same as before, and that no `vkconfig-gui` is left running. On Linux, Claude confirms that no `vkconfig-gui` is left running and that the files of the user did not change (2.7).
 5. Claude reports the time and the tokens of the run, as described below.
 
 ### Timing and tokens
@@ -506,6 +569,7 @@ At the end of the run, `python automation/run_usage.py --marks <run folder>/mark
 - Tokens are counted per request, at the time of the response. *Input* is the uncached input, *Cache write* and *Cache read* the cached input written and read. Most of the input of a long run is read from the cache, so compare runs on *Output* and on the sum of the input columns.
 - The transcript is the most recently modified one, which is the running session. Run the report from that session, or pass `--transcript`. Transcripts of subagents, if any, are included.
 - Keep the run in one Claude Code session: the requests of a run continued in another session are in another transcript, and the report of either session misses them.
+- Mark a case from the conversation, around the investigation of its failures, not from inside the script that runs it: a mark in the script only measures the run of the script.
 
 ### Results template
 
@@ -586,3 +650,36 @@ Before the merge, the E2 fix was changed to reject the invalid layer manifest be
 Timing and tokens were not recorded for these runs.
 
 Not tested on Windows: a Release build, the real mouse drag (B5) and the click on the system tray icon (I2).
+
+## 7. Linux run of December 2026
+
+Vulkan Configurator 3.5.4 Debug (`9038488af` in `main`, then the fix branch), Vulkan SDK 1.4.370.0 installed from the `.tar.xz`, Vulkan Loader 1.4.370, Fedora 44 with kernel 7.3.4, KDE Plasma with Wayland, AMD Radeon 840M (RADV, Mesa 26.2.7) and llvmpipe, Qt 6.11.2 of the distribution, not root, `LC_NUMERIC=fr_FR.UTF-8`.
+
+| Case | Result | Notes |
+|---|---|---|
+| A1 | Fail, fixed | The GUI didn't exit when its window was closed: the KDE tray icon kept Qt running |
+| C4 | Fail, fixed | After `99999999999` was rejected, the part typed before it was out of range, `999999999`, was written with the next setting change |
+| C5 | Fail, fixed | With a decimal comma locale, the file held `76,500` and `80.25` was read as `80`. The reference layer, with an absolute `library_path`, made a Debug build abort |
+| C10 | Fail, fixed | *Log Filename*, a setting under a flag value, was not reset |
+| I2 | Fail, fixed | Any choice in the tray menu quit vkconfig and removed the override |
+| I1 | Fail, not fixed | The theme follows the KDE color scheme: with Breeze Dark, *Force Light Theme* keeps the dark background, and the dark icons are hard to see on the dark buttons. vkconfig warns about it |
+| K3 | Blocked | vkconfig falls back to `/usr/bin/vulkaninfo`, so the message never appears. The main window works |
+| B2 | Pass | Frame saved by `VK_LAYER_LUNARG_screenshot`: `FPS 120.3`. The glyphs of the overlay have stray marks |
+| B5 | Pass | Order in the file is correct; the rows were moved by code, the mouse drag was not tested |
+| D5 | Pass | No crash, both entries kept. The expected log line is disabled in the code |
+| All others | Pass | |
+
+Each *Fail, fixed* case passes on the `vkconfig-fix-linux-test-bugs` branch, with one commit per fix. The branch also fixes the command line aborting without a display (K9, found while installing the SDK) and typos in four messages (A4, C12, G3 and *Use External Layers Settings file*).
+
+Other findings, not fixed:
+
+- A3: the `vkconfig-<date>.json` backups are never removed: 31 after one morning of runs.
+- D3: the removal message names the executable *'Vulkan Configurator'*.
+- D4: entries with only `app_keys` remain in `vk_loader_settings.json` after the override is removed.
+- G3: *Vulkan API version* shows the header version of the build (1.4.371), not the version of the loader.
+- H5: an import whose file can't be saved still exits with 0.
+- The *Vulkan Layers Available* layout is cut at the default window size.
+
+48 of the 50 unit tests pass. `vkconfig_test_executable` and `vkconfig_test_executable_manager` fail because `/usr/bin/vkcube` exists (section 2.7).
+
+The whole run, setup and fixes included, took 0:52:38, with 203 requests: 410 input, 261,431 cache write, 48,598,241 cache read and 135,472 output tokens. The marks were set inside the case scripts, so the rows of the cases only measure the scripts, and are not given here.
