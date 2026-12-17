@@ -362,6 +362,12 @@ void MainWindow::closeEvent(QCloseEvent* event) {
     }
 
     QMainWindow::closeEvent(event);
+
+    // Closing the last window is not enough to quit: on KDE Plasma, the system tray icon holds a QEventLoopLocker
+    // (KStatusNotifierItem) that keeps the application running without any window.
+    if (!configurator.GetUseSystemTray() && event->isAccepted()) {
+        qApp->quit();
+    }
 }
 /*
 void MainWindow::showEvent(QShowEvent *event) {
