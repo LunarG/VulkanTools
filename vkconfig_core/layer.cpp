@@ -71,6 +71,8 @@ LayerValidated GetLayerValidated(const char* token) {
     return LAYER_VALIDATE_FIRST;
 }
 
+bool IsSchemaValidated(const QJsonObject& json_root_object) { return json_root_object.value("schema_validated").toBool(false); }
+
 Layer::Layer() : status(STATUS_STABLE), platforms(PLATFORM_DESKTOP_BIT) {}
 
 Layer::Layer(const std::string& key) : key(key), status(STATUS_STABLE), platforms(PLATFORM_DESKTOP_BIT) {}
@@ -376,7 +378,9 @@ LayerLoadStatus Layer::Load(const Path& full_path_to_file, LayerType type, Confi
 
     JsonValidator validator;
 
-    const bool is_valid = request_validate_manifest ? validator.Check(json_text) : true;
+    // A manifest validated at build time is not validated again
+    const bool validate = request_validate_manifest && !::IsSchemaValidated(json_root_object);
+    const bool is_valid = validate ? validator.Check(json_text) : true;
     if (!is_valid) {
         switch (configurator_mode) {
             default: {

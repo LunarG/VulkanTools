@@ -19,6 +19,7 @@
  */
 
 #include "../layer_manager.h"
+#include "../util.h"
 
 #include <QTemporaryDir>
 #include <QFile>
@@ -384,4 +385,53 @@ TEST(test_layer_manager, LayerDisplay_same_version_different_paths) {
     layers.insert(layer_a);
 
     EXPECT_TRUE(layers.size() == 2);
+}
+
+static LayerValidated LoadSchemaValidatedManifest(const char* schema_validated_member) {
+    QTemporaryDir layers_dir;
+    EXPECT_TRUE(layers_dir.isValid());
+
+    // "unknown_member" makes this manifest fail the layer manifest schema validation
+    const std::string manifest_text = format(
+        "{\n"
+        "    \"file_format_version\": \"1.2.0\",\n"
+        "%s"
+        "    \"layer\": {\n"
+        "        \"name\": \"VK_LAYER_LUNARG_schema_validated\",\n"
+        "        \"type\": \"GLOBAL\",\n"
+        "        \"library_path\": \"./VkLayer_schema_validated.dll\",\n"
+        "        \"api_version\": \"1.4.300\",\n"
+        "        \"implementation_version\": \"1\",\n"
+        "        \"description\": \"Layer manifest used to test the schema_validated member\",\n"
+        "        \"unknown_member\": true\n"
+        "    }\n"
+        "}\n",
+        schema_validated_member);
+
+    const QString manifest_path = layers_dir.filePath("VK_LAYER_LUNARG_schema_validated.json");
+    QFile file(manifest_path);
+    EXPECT_TRUE(file.open(QIODevice::WriteOnly | QIODevice::Text));
+    file.write(manifest_text.c_str());
+    file.close();
+
+    LayerManager layer_manager;
+    layer_manager.validate_manifests = true;
+
+    LayerValidated validated = LAYER_VALIDATE_NONE;
+    layer_manager.LoadLayers(manifest_path.toStdString(), LAYER_TYPE_EXPLICIT, CONFIGURATOR_MODE_CMD, &validated);
+    return validated;
+}
+
+TEST(test_layer_manager, schema_validated_missing) { EXPECT_EQ(LAYER_VALIDATE_FAIL, LoadSchemaValidatedManifest("")); }
+
+TEST(test_layer_manager, schema_validated_false) {
+    EXPECT_EQ(LAYER_VALIDATE_FAIL, LoadSchemaValidatedManifest("    \"schema_validated\": false,\n"));
+}
+
+TEST(test_layer_manager, schema_validated_true) {
+    EXPECT_EQ(LAYER_VALIDATE_PASS, LoadSchemaValidatedManifest("    \"schema_validated\": true,\n"));
+}
+
+TEST(test_layer_manager, schema_validated_not_boolean) {
+    EXPECT_EQ(LAYER_VALIDATE_FAIL, LoadSchemaValidatedManifest("    \"schema_validated\": \"true\",\n"));
 }
