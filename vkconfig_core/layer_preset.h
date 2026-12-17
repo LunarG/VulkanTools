@@ -25,7 +25,7 @@
 
 #include <vector>
 
-struct LayerPreset : public Header {
+struct LayerPreset : public MetaHeader {
     SettingDataSetConst settings;
 };
 

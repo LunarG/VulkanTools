@@ -123,7 +123,7 @@ typedef std::vector<SettingMeta*> SettingMetaSet;
 typedef std::vector<SettingData*> SettingDataSet;
 typedef std::vector<const SettingData*> SettingDataSetConst;
 
-struct SettingMeta : public Header {
+struct SettingMeta : public MetaHeader {
     SettingMeta(Layer& layer, const std::string& key, const SettingType type);
     virtual ~SettingMeta();
 

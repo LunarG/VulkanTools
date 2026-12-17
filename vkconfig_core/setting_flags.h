@@ -24,7 +24,7 @@
 
 #include <map>
 
-struct SettingEnumValue : public Header {
+struct SettingEnumValue : public MetaHeader {
     std::string key;
     SettingMetaSet settings;
 };
