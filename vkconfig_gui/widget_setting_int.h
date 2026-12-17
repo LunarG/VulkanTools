@@ -57,6 +57,9 @@ class WidgetSettingInt : public WidgetSettingBase {
     SettingDataSet& data_set;
 
     std::string value_buffer;
+    // Last value applied by the user: the field accepts each valid key, so an invalid input restores this value instead of
+    // keeping a part of the input
+    int committed_value = 0;
     QLineEdit* field;
     QTimer* timer_error;
     QTimer* timer_valid;
