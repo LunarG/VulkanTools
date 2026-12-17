@@ -84,6 +84,11 @@ int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
     app.setStyle("fusion");
 
+    // On KDE Plasma, the system tray icon (KStatusNotifierItem) holds a QEventLoopLocker. Vulkan Configurator quits on its
+    // own terms: with the locks, closing the main window didn't quit, and recreating the tray icon while only the tray icon
+    // was shown quit the application.
+    app.setQuitLockEnabled(false);
+
     // On Unix, QApplication applies the user locale to the C library: with a locale such as fr_FR, the floating point
     // values of the layer settings were written as "76,500" and "80.25" was read as 80.
     std::setlocale(LC_NUMERIC, "C");
