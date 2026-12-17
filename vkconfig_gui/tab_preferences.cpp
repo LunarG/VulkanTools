@@ -589,7 +589,7 @@ void TabPreferences::on_package_downloaded(QNetworkReply* pReply) {
         QMessageBox alert;
         alert.setWindowTitle("The new version of the Vulkan SDK is downloaded");
         alert.setText(
-            format("Do you want to Launch Vulkan SDK %s installer?", configurator.online_sdk_version.str().c_str()).c_str());
+            format("Do you want to launch Vulkan SDK %s installer?", configurator.online_sdk_version.str().c_str()).c_str());
         alert.setIcon(QMessageBox::Question);
         alert.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
         alert.setDefaultButton(QMessageBox::Yes);
