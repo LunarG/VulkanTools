@@ -34,7 +34,7 @@ static void PathInvalid(const Path& path, const char* message) {
     const std::string text = format("'%s' is not a valid path.", path.AbsolutePath().c_str());
 
     QMessageBox alert;
-    alert.QDialog::setWindowTitle("The select path doesn't exist...");
+    alert.QDialog::setWindowTitle("The selected path doesn't exist...");
     alert.setText(text.c_str());
     alert.setInformativeText(message);
     alert.setIcon(QMessageBox::Critical);
@@ -128,7 +128,7 @@ TabApplications::TabApplications(MainWindow& window, std::shared_ptr<Ui::MainWin
     this->ui->launch_log_text->moveCursor(QTextCursor::End);
 
     this->ui->launch_options_args_edit->setToolTip(
-        "Eg: '--argA --argB=valueB \"--argC=value C\" --argD=\"value D\"' --argE valueE \"--argF\" argG");
+        "Eg: '--argA --argB=valueB \"--argC=value C\" --argD=\"value D\" --argE valueE \"--argF\" argG'");
     this->ui->launch_options_envs_edit->setToolTip("Eg: 'ENV_A= ENV_B=ValueB \"ENV_C=Value C\" ENV_D=\"Value D\"'");
 
     this->connect(this->_launch_application.get(), SIGNAL(readyReadStandardOutput()), this, SLOT(standardOutputAvailable()));

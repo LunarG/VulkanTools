@@ -133,7 +133,7 @@ int main(int argc, char* argv[]) {
         QMessageBox alert;
         alert.setWindowTitle("Vulkan Configurator failed to start...");
         alert.setText(
-            format("The system has Vulkan Loader version % s but version %s is required. Please update the Vulkan Runtime.",
+            format("The system has Vulkan Loader version %s but version %s is required. Please update the Vulkan Runtime.",
                    configurator.vulkan_system_info.loaderVersion.str().c_str(), Version::REQUIRED_LOADER_VERSION.str().c_str())
                 .c_str());
         alert.setInformativeText("<a href=\"https://vulkan.lunarg.com/sdk/home\">https://vulkan.lunarg.com/sdk/home</a>");
@@ -150,7 +150,8 @@ int main(int argc, char* argv[]) {
             // On macOS, the Vulkan drivers are installed by the Vulkan SDK, unlike other platforms
             alert.setInformativeText(
                 "On macOS, Vulkan Configurator requires the Vulkan SDK to be installed with \"System Global Installation\" "
-                "checked to find a Vulkan driver.<br><br><a href=\"https://vulkan.lunarg.com/doc/sdk\">For more information: Read the Vulkan SDK "
+                "checked to find a Vulkan driver.<br><br><a href=\"https://vulkan.lunarg.com/doc/sdk\">For more information: Read "
+                "the Vulkan SDK "
                 "'Getting Started' documentation</a>");
         } else {
             alert.setInformativeText(

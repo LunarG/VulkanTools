@@ -139,7 +139,7 @@ static int RunLoaderSurrender(Configurator& configurator, const CommandLine& com
         if (surrender_result) {
             printf("vkconfig: Full Vulkan Loader control returned to Vulkan applications.\n");
             printf(
-                "\n  (Run \"vkconfig loader --override (<layers_configuration_file>|<layers_configuration_index>) to control the "
+                "\n  (Run \"vkconfig loader --override (<layers_configuration_file>|<layers_configuration_index>)\" to control the "
                 "Vulkan Loader)\n");
         } else {
             fprintf(stderr, "vkconfig: Failed to surrender Vulkan Layers configuration...\n");

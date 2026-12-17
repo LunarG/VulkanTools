@@ -29,18 +29,18 @@
 
 #include <cassert>
 
-const char *GetFieldToolTip(const SettingMetaList &meta, bool current_list_empty) {
+const char* GetFieldToolTip(const SettingMetaList& meta, bool current_list_empty) {
     if (meta.list.empty()) {
-        return "Start tapping to add a new value";
+        return "Start typing to add a new value";
     } else if (meta.list_only && current_list_empty) {
         return "All the accepted values are already listed";
     } else {
-        return "Start tapping to search for available values";
+        return "Start typing to search for available values";
     }
 }
 
-WidgetSettingList::WidgetSettingList(QTreeWidget *tree, QTreeWidgetItem *item, const SettingMetaList &meta,
-                                     SettingDataSet &data_set)
+WidgetSettingList::WidgetSettingList(QTreeWidget* tree, QTreeWidgetItem* item, const SettingMetaList& meta,
+                                     SettingDataSet& data_set)
     : WidgetSettingBase(tree, item),
       meta(meta),
       data_set(data_set),
@@ -53,7 +53,7 @@ WidgetSettingList::WidgetSettingList(QTreeWidget *tree, QTreeWidgetItem *item, c
         ::RemoveValue(this->list, value[i]);
     }
 
-    const char *tooltip = GetFieldToolTip(this->meta, this->list.empty());
+    const char* tooltip = GetFieldToolTip(this->meta, this->list.empty());
 
     this->field->show();
     this->field->setText("");
@@ -63,7 +63,7 @@ WidgetSettingList::WidgetSettingList(QTreeWidget *tree, QTreeWidgetItem *item, c
     this->field->installEventFilter(this);
     this->ResetCompleter();
 
-    this->connect(this->field, SIGNAL(textChanged(const QString &)), this, SLOT(OnTextEdited(const QString &)));
+    this->connect(this->field, SIGNAL(textChanged(const QString&)), this, SLOT(OnTextEdited(const QString&)));
     this->connect(this->field, SIGNAL(returnPressed()), this, SLOT(OnElementAppended()), Qt::QueuedConnection);
 
     this->add_button->show();
@@ -101,7 +101,7 @@ void WidgetSettingList::Refresh(RefreshAreas refresh_areas) {
         this->add_button->show();
     }
 
-    std::vector<EnabledNumberOrString> &value = this->data().value;
+    std::vector<EnabledNumberOrString>& value = this->data().value;
 
     if (value != this->value_cached) {
         this->value_cached = value;
@@ -136,12 +136,12 @@ void WidgetSettingList::Resize() {
     this->add_button->setGeometry(this->size.width() - button_size, 0, button_size, this->size.height());
 }
 
-void WidgetSettingList::resizeEvent(QResizeEvent *event) {
+void WidgetSettingList::resizeEvent(QResizeEvent* event) {
     this->size = event->size();
     this->Resize();
 }
 
-bool WidgetSettingList::eventFilter(QObject *target, QEvent *event) {
+bool WidgetSettingList::eventFilter(QObject* target, QEvent* event) {
     (void)target;
     if (event->type() == QEvent::Wheel) {
         event->ignore();
@@ -163,23 +163,23 @@ void WidgetSettingList::ResetCompleter() {
 
     this->field->setCompleter(this->search);
 
-    this->connect(this->search, SIGNAL(activated(const QString &)), this, SLOT(OnCompleted(const QString &)), Qt::QueuedConnection);
+    this->connect(this->search, SIGNAL(activated(const QString&)), this, SLOT(OnCompleted(const QString&)), Qt::QueuedConnection);
 }
 
-void WidgetSettingList::AddElement(EnabledNumberOrString &element) {
-    QTreeWidgetItem *child = new QTreeWidgetItem();
+void WidgetSettingList::AddElement(EnabledNumberOrString& element) {
+    QTreeWidgetItem* child = new QTreeWidgetItem();
     child->setSizeHint(0, QSize(0, ITEM_HEIGHT));
     this->item->addChild(child);
 
-    WidgetSettingListElement *widget = new WidgetSettingListElement(this->tree, child, this->meta, this->data_set, element);
+    WidgetSettingListElement* widget = new WidgetSettingListElement(this->tree, child, this->meta, this->data_set, element);
     this->tree->setItemWidget(child, 0, widget);
 
     this->connect(widget, SIGNAL(refreshEnableOnly()), this, SLOT(OnRefreshEnableOnly()));
     this->connect(widget, SIGNAL(refreshEnableAndState()), this, SLOT(OnRefreshEnableAndState()));
-    this->connect(widget, SIGNAL(itemSelected(const QString &)), this, SLOT(OnElementRemoved(const QString &)));
+    this->connect(widget, SIGNAL(itemSelected(const QString&)), this, SLOT(OnElementRemoved(const QString&)));
 }
 
-void WidgetSettingList::OnCompleted(const QString &value) {
+void WidgetSettingList::OnCompleted(const QString& value) {
     (void)value;
     // We can't do this right away, the completer emits it's signal
     // before it's really "complete". If we clear the control too soon
@@ -202,7 +202,7 @@ void WidgetSettingList::OnElementAppended() {
         return;
     }
 
-    std::vector<EnabledNumberOrString> &value = this->data().value;
+    std::vector<EnabledNumberOrString>& value = this->data().value;
 
     // Add the value if it's not in the list already
     if (IsValueFound(value, entry)) {
@@ -223,7 +223,7 @@ void WidgetSettingList::OnElementAppended() {
     emit refreshEnableAndState();
 }
 
-void WidgetSettingList::OnTextEdited(const QString &value) {
+void WidgetSettingList::OnTextEdited(const QString& value) {
     assert(this->add_button);
     assert(this->field);
 
@@ -238,7 +238,7 @@ void WidgetSettingList::OnTextEdited(const QString &value) {
     this->add_button->setEnabled(!value.isEmpty());
 }
 
-void WidgetSettingList::OnElementRemoved(const QString &element) {
+void WidgetSettingList::OnElementRemoved(const QString& element) {
     NumberOrString list_value(element.toStdString());
     this->list.push_back(list_value);
 
@@ -249,8 +249,8 @@ void WidgetSettingList::OnRefreshEnableOnly() { emit refreshEnableOnly(); }
 
 void WidgetSettingList::OnRefreshEnableAndState() { emit refreshEnableAndState(); }
 
-SettingDataList &WidgetSettingList::data() {
-    SettingDataList *data = FindSetting<SettingDataList>(this->data_set, this->meta.key.c_str());
+SettingDataList& WidgetSettingList::data() {
+    SettingDataList* data = FindSetting<SettingDataList>(this->data_set, this->meta.key.c_str());
     assert(data != nullptr);
     return *data;
 }

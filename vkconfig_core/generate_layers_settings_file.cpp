@@ -78,10 +78,10 @@ bool GenerateSettingsTXT(Configurator& configurator, OverrideArea override_area,
                 if (layers_settings.configuration_name.empty()) {
                     configurator.Log(LOG_WARN, "No global configuration selected");
                 } else if (layers_settings.executable_path.Empty()) {
-                    configurator.Log(LOG_ERROR, format("Fail to apply unknown '%s' global configuration",
+                    configurator.Log(LOG_ERROR, format("Failed to apply unknown '%s' global configuration",
                                                        layers_settings.configuration_name.c_str()));
                 } else {
-                    configurator.Log(LOG_ERROR, format("Fail to apply unknown '%s' configuration to '%s'\n",
+                    configurator.Log(LOG_ERROR, format("Failed to apply unknown '%s' configuration to '%s'\n",
                                                        layers_settings.configuration_name.c_str(),
                                                        layers_settings.executable_path.AbsolutePath().c_str()));
                 }
@@ -351,7 +351,7 @@ bool GenerateSettingsTXT(Configurator& configurator, OverrideArea override_area,
                         stream << lc_layer_name.c_str() << setting_data->key.c_str() << " = ";
                         stream << setting_data->Export(EXPORT_MODE_OVERRIDE).c_str();
                         if (dependence_not_satisfied) {
-                            stream << " (Commented out as the set of dependences is not satisfied)";
+                            stream << " (Commented out as the set of dependencies is not satisfied)";
                         }
                         stream << "\n\n";
                     }

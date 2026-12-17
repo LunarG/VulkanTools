@@ -138,17 +138,17 @@ static void WriteSettingsDetailsHtml(std::string& text, const Layer& layer, cons
             }
 
             if (!setting->dependence.empty()) {
-                text += "<h4>Setting Dependences</h4>\n";
+                text += "<h4>Setting Dependencies</h4>\n";
                 if (setting->dependence.size() > 1) {
                     switch (setting->dependence_mode) {
                         case DEPENDENCE_NONE:
                             // text += "\n";
                             break;
                         case DEPENDENCE_ALL:
-                            text += "<p>All the following condition must be fulfilled for the setting to be applied.</p>\n";
+                            text += "<p>All the following conditions must be fulfilled for the setting to be applied.</p>\n";
                             break;
                         case DEPENDENCE_ANY:
-                            text += "<p>Any of the following condition must be fulfilled for the setting to be applied.</p>\n";
+                            text += "<p>Any of the following conditions must be fulfilled for the setting to be applied.</p>\n";
                             break;
                     }
                 }

@@ -29,9 +29,9 @@
 
 #include <QMessageBox>
 
-static const char *GetDescription(LayerControl control, LayerBuiltin builtin) {
+static const char* GetDescription(LayerControl control, LayerBuiltin builtin) {
     if (builtin == LAYER_BUILTIN_UNORDERED) {
-        static const char *TABLE[] = {
+        static const char* TABLE[] = {
             "Vulkan Layers located by Vulkan Applications using 'VK_ADD_LAYER_PATH' at launch",  // LAYER_CONTROL_AUTO
             "Prevent Vulkan applications from loading additional Vulkan Layers not visible by Vulkan Configurator",  // LAYER_CONTROL_DISCARD
         };
@@ -39,23 +39,20 @@ static const char *GetDescription(LayerControl control, LayerBuiltin builtin) {
 
         return TABLE[control];
     } else {
-        static const char
-            *
-                TABLE[] =
-                    {
-                        "Explicit layers are disabled by default and implicit layers are enabled by default.",  // LAYER_CONTROL_AUTO
-                        "Discard the layer, the Vulkan Loader isn't made awate of this layer but the Vulkan application can locate "
-                        "it.",                                           // LAYER_CONTROL_DISCARD
-                        "Enable the layer, ensuring its execution.",     // LAYER_CONTROL_ON
-                        "Disable the layer, preventing its execution.",  // LAYER_CONTROL_OFF
-                    };
+        static const char* TABLE[] = {
+            "Explicit layers are disabled by default and implicit layers are enabled by default.",  // LAYER_CONTROL_AUTO
+            "Discard the layer, the Vulkan Loader isn't made aware of this layer but the Vulkan application can locate "
+            "it.",                                           // LAYER_CONTROL_DISCARD
+            "Enable the layer, ensuring its execution.",     // LAYER_CONTROL_ON
+            "Disable the layer, preventing its execution.",  // LAYER_CONTROL_OFF
+        };
         static_assert(std::size(TABLE) == LAYER_CONTROL_COUNT);
 
         return TABLE[control];
     }
 }
 
-static std::string GetActualControlTooltip(const Layer *layer) {
+static std::string GetActualControlTooltip(const Layer* layer) {
     if (layer->type == LAYER_TYPE_IMPLICIT) {
         if (!layer->disable_env.empty()) {
             if (qEnvironmentVariableIsSet(layer->disable_env.c_str())) {
@@ -64,7 +61,7 @@ static std::string GetActualControlTooltip(const Layer *layer) {
         }
 
         if (!layer->enable_env.empty()) {
-            const std::string &value = qgetenv(layer->enable_env.c_str()).toStdString();
+            const std::string& value = qgetenv(layer->enable_env.c_str()).toStdString();
             if (value == layer->enable_value) {
                 return format("'%s' is set to '%s'.", layer->enable_env.c_str(), value.c_str());
             } else {
@@ -79,10 +76,10 @@ static std::string GetActualControlTooltip(const Layer *layer) {
     }
 }
 
-ConfigurationLayerWidget::ConfigurationLayerWidget(TabConfigurations *tab, const Parameter &parameter)
+ConfigurationLayerWidget::ConfigurationLayerWidget(TabConfigurations* tab, const Parameter& parameter)
     : layer_name(parameter.key), tab(tab) {
-    const Configurator &configurator = Configurator::Get();
-    const Layer *layer = configurator.layers.Find(parameter.key, parameter.api_version);
+    const Configurator& configurator = Configurator::Get();
+    const Layer* layer = configurator.layers.Find(parameter.key, parameter.api_version);
 
     this->layer_state = new ComboBox(this);
     this->layer_remove = new ResizeButton(this, 0);
@@ -149,7 +146,7 @@ ConfigurationLayerWidget::ConfigurationLayerWidget(TabConfigurations *tab, const
     }
 }
 
-bool ConfigurationLayerWidget::eventFilter(QObject *target, QEvent *event) {
+bool ConfigurationLayerWidget::eventFilter(QObject* target, QEvent* event) {
     (void)target;
 
     QEvent::Type event_type = event->type();
@@ -166,7 +163,7 @@ bool ConfigurationLayerWidget::eventFilter(QObject *target, QEvent *event) {
     return false;
 }
 
-void ConfigurationLayerWidget::resizeEvent(QResizeEvent *event) {
+void ConfigurationLayerWidget::resizeEvent(QResizeEvent* event) {
     QSize size = event->size();
 
     if (this->layer_state != nullptr) {
@@ -195,9 +192,9 @@ void ConfigurationLayerWidget::resizeEvent(QResizeEvent *event) {
 }
 
 void ConfigurationLayerWidget::on_layer_remove_pressed() {
-    Configurator &configurator = Configurator::Get();
+    Configurator& configurator = Configurator::Get();
 
-    Configuration *configuration = configurator.GetActiveConfiguration();
+    Configuration* configuration = configurator.GetActiveConfiguration();
     configuration->RemoveParameter(this->layer_name);
 
     tab->UpdateUI(UPDATE_REBUILD_UI);
@@ -207,18 +204,18 @@ void ConfigurationLayerWidget::on_layer_state_currentIndexChanged(int index) {
     assert(index >= 0);
     const LayerControl control = static_cast<LayerControl>(index);
 
-    Configurator &configurator = Configurator::Get();
+    Configurator& configurator = Configurator::Get();
 
-    Configuration *configuration = configurator.GetActiveConfiguration();
-    Parameter *parameter = configuration->Find(this->layer_name);
+    Configuration* configuration = configurator.GetActiveConfiguration();
+    Parameter* parameter = configuration->Find(this->layer_name);
     if (parameter != nullptr) {
         if (!(configurator.Get(HIDE_MESSAGE_CRITICAL_IMPLICIT_LAYER_OVERRIDE))) {
             if (parameter->type == LAYER_TYPE_IMPLICIT && control != LAYER_CONTROL_AUTO) {
-                const char *text =
+                const char* text =
                     "%s was overridden but it is an implicit layer. This may cause undefined behavior, including crashes.";
 
                 QMessageBox alert;
-                alert.setWindowTitle("An Vulkan implicit layer was overridden...");
+                alert.setWindowTitle("A Vulkan implicit layer was overridden...");
                 alert.setText(format(text, this->layer_name.c_str()).c_str());
                 alert.setInformativeText("Do you want to continue?");
                 alert.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
