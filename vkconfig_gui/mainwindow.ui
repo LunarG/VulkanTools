@@ -1090,7 +1090,7 @@
                 </font>
                </property>
                <property name="toolTip">
-                <string>Add Additional Layers (CTRL+O)</string>
+                <string>Add Additional Layers (Ctrl+O)</string>
                </property>
                <property name="text">
                 <string/>
@@ -1131,7 +1131,7 @@
                 </font>
                </property>
                <property name="toolTip">
-                <string>Reload all modified layer manifests (CTRL+R)</string>
+                <string>Reload all modified layer manifests (Ctrl+R)</string>
                </property>
                <property name="text">
                 <string/>
@@ -2431,7 +2431,7 @@
                </size>
               </property>
               <property name="toolTip">
-               <string>Clear the Search Text</string>
+               <string>Clear the search text</string>
               </property>
               <property name="text">
                <string/>
@@ -3333,7 +3333,7 @@
                 </size>
                </property>
                <property name="toolTip">
-                <string>Find Next (F3)</string>
+                <string>Find next (F3)</string>
                </property>
                <property name="text">
                 <string/>
@@ -3361,7 +3361,7 @@
                 </size>
                </property>
                <property name="toolTip">
-                <string>Find Previous (Shift+F3)</string>
+                <string>Find previous (Shift+F3)</string>
                </property>
                <property name="text">
                 <string/>
@@ -3451,7 +3451,7 @@
                 </size>
                </property>
                <property name="toolTip">
-                <string>Use Regular Expressions  (Alt+R)</string>
+                <string>Use regular expressions (Alt+R)</string>
                </property>
                <property name="text">
                 <string/>

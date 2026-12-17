@@ -958,7 +958,7 @@ std::string Configurator::Log() const {
     if (this->vulkan_system_info.loaderVersion != Version::NONE) {
         log += format(" - API version: %s\n", this->vulkan_system_info.loaderVersion.str().c_str());
     } else {
-        log += format(" - Couldn't Find a Vulkan Loader\n");
+        log += format(" - Couldn't find a Vulkan Loader\n");
     }
 
     log += " - Vulkan Loader found Vulkan layers:\n";
