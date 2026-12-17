@@ -21,7 +21,7 @@
 #include "header.h"
 #include "json.h"
 
-void LoadMetaHeader(Header& header, const QJsonObject& json_object) {
+void LoadMetaHeader(MetaHeader& header, const QJsonObject& json_object) {
     header.label = ReadStringValue(json_object, "label");
     header.description = ReadStringValue(json_object, "description");
     if (json_object.value("detailed") != QJsonValue::Undefined) {

@@ -28,8 +28,10 @@
 
 #include <string>
 
-struct Header {
-    Header() {}
+// Don't name this struct 'Header': Qt defines a global 'struct Header' in qhttpheaders.cpp. With a static Qt,
+// the linker merges the two implicit move constructors (ODR violation) and Qt's network code crashes.
+struct MetaHeader {
+    MetaHeader() {}
 
     std::string label;
     std::string description;
@@ -42,4 +44,4 @@ struct Header {
     bool expanded = true;
 };
 
-void LoadMetaHeader(Header& header, const QJsonObject& json_object);
+void LoadMetaHeader(MetaHeader& header, const QJsonObject& json_object);
