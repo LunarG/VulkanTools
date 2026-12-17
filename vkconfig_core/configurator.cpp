@@ -109,7 +109,7 @@ bool Configurator::Init(ConfiguratorMode configurator_mode) {
             case CONFIGURATOR_MODE_GUI: {
                 QMessageBox alert;
                 alert.setWindowTitle(format("%s crashed during last run...", VKCONFIG_NAME).c_str());
-                alert.setText("Do you want to reset to default resolve the issue?");
+                alert.setText("Do you want to reset to default to resolve the issue?");
                 alert.setInformativeText("All layers configurations will be lost...");
                 alert.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
                 alert.setDefaultButton(QMessageBox::No);

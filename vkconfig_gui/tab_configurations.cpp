@@ -341,7 +341,7 @@ void TabConfigurations::UpdateUI_Settings(UpdateUIMode mode) {
     const Parameter* parameter = configurator.GetActiveParameter();
     if (parameter != nullptr) {
         if (configurator.GetActiveConfiguration()->override_settings) {
-            this->ui->configurations_group_box_settings->setToolTip("Disabled: Use External Layerd Settings file is enabled");
+            this->ui->configurations_group_box_settings->setToolTip("Disabled: Use External Layers Settings file is enabled");
         } else {
             const std::string tooltip = format("Check to apply '%s' layer settings", parameter->key.c_str());
             this->ui->configurations_group_box_settings->setToolTip(tooltip.c_str());
@@ -1328,7 +1328,7 @@ void TabConfigurations::on_configuration_settings_file_search_pressed() {
         QMessageBox message;
         message.setWindowTitle("Using an external layer settings file to control the Vulkan layers");
         message.setText(
-            "When selecting the layers configuration, the Vulkan layers settings will be controled by the selected file instead of "
+            "When selecting the layers configuration, the Vulkan layers settings will be controlled by the selected file instead of "
             "Vulkan Configurator UI");
         message.setInformativeText("Do you want to continue?");
         message.setIcon(QMessageBox::Information);
