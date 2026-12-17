@@ -18,7 +18,7 @@
  * - Christophe Riccio <christophe@lunarg.com>
  */
 
-#include <QApplication>
+#include <QCoreApplication>
 
 #include <clocale>
 #include <QProcess>
@@ -78,14 +78,14 @@ int main(int argc, char* argv[]) {
 
     qInstallMessageHandler(log_handler);
 
-    QApplication app(argc, argv);
+    // Not a QApplication: the command line must run without a display, such as over SSH or in a CI job
+    QCoreApplication app(argc, argv);
 
-    // On Unix, QApplication applies the user locale to the C library: with a locale such as fr_FR, the floating point
+    // On Unix, QCoreApplication applies the user locale to the C library: with a locale such as fr_FR, the floating point
     // values of the layer settings were written as "76,500" and "80.25" was read as 80.
     std::setlocale(LC_NUMERIC, "C");
 
-    // This has to go after the construction of QApplication in
-    // order to use a QMessageBox and avoid some QThread warnings.
+    // This has to go after the construction of QCoreApplication to avoid some QThread warnings
     ApplicationSingleton singleton("vkconfig_single_instance");
     if (singleton.IsLocked()) {
         fprintf(stderr, "%s: [ERROR] %s GUI is running which is incompatible with %s command line.", VKCONFIG_SHORT_NAME,
