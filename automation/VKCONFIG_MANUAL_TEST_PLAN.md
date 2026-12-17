@@ -116,18 +116,23 @@ public static class Cap {
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
 }
 "@
 [void][Cap]::SetProcessDPIAware()
 function Save-VkWindowPng([string]$Path) {
     $h = (Get-Process vkconfig-gui | Select-Object -First 1).MainWindowHandle
     $r = New-Object Cap+RECT; [void][Cap]::GetWindowRect($h, [ref]$r)
-    $bmp = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
+    # On a scaled monitor, GetWindowRect can return logical units while PrintWindow renders physical pixels
+    $s = [Cap]::GetDpiForWindow($h) / 96.0
+    $bmp = New-Object System.Drawing.Bitmap ([int](($r.R - $r.L) * $s)), ([int](($r.B - $r.T) * $s))
     $g = [System.Drawing.Graphics]::FromImage($bmp); $hdc = $g.GetHdc()
     [void][Cap]::PrintWindow($h, $hdc, 2)   # PW_RENDERFULLCONTENT
     $g.ReleaseHdc($hdc); $g.Dispose(); $bmp.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
 }
 ```
+
+UI Automation and the mouse input use the same coordinates, so the rectangles of UI Automation can be clicked directly. When the capture was scaled by `s`, the pixel `(x, y)` of the capture is at `(Left + x / s, Top + y / s)` on the screen, with `Left` and `Top` from `GetWindowRect`.
 
 `Get-ActiveLayers` is the end-to-end check: grep its output for the layer name (e.g. `VK_LAYER_KHRONOS_validation`). The exact loader log wording differs between loader versions, so match on the layer name in a loader log line (`Insert instance layer "<name>"` with a recent loader). The layer name alone is not enough: `vulkaninfo --summary` also lists every installed layer.
 
@@ -160,7 +165,7 @@ Check each `Remove-Item` really removed its folder before copying (`-ErrorAction
   - Widgets of a hidden tab are not in the automation tree. Select the tab first (`SelectionItemPattern.Select()` on the `TabItem` works for tabs).
   - Checkboxes: `TogglePattern`. Line edits: `ValuePattern`. Buttons and message box buttons: `InvokePattern`.
   - On the configurations list, `SelectionItemPattern.Select()` and `InvokePattern.Invoke()` change nothing in vkconfig (no `currentRowChanged`), and `SetFocus()` on the list throws `ElementNotAvailableException`. Since 3.5.3-20261211 keyboard focus lands on the layers display mode combo box, so Home/Down keys change that combo box instead. Select a configuration with a real mouse click at the item's `BoundingRectangle` center, after checking that `WindowFromPoint` at that point belongs to the vkconfig process.
-  - Message boxes are separate top-level windows of the vkconfig process: list them with a `ProcessIdProperty` condition on the root's children, read their `Text` elements, press their buttons with `InvokePattern`.
+  - Message boxes are separate top-level windows of the vkconfig process: list them with a `ProcessIdProperty` condition on the root's children, read their `Text` elements, press their buttons with `InvokePattern`. A message box parented to the main window, such as *Vulkan Configurator will remain in the system tray*, is a child `Window` of the main window instead: look for both.
   - The layer settings tree does not expose its setting widgets, and its rows have no names. Find the setting in a window capture, then click inside the matching `TreeItem` row: UI Automation gives each row's `BoundingRectangle`, and the capture shows which row holds which setting. Read the result from the files, not from the tree.
   - Drag-and-drop: the same guarded mouse input, with the button held down while moving between the two items' rectangles.
   - Native file dialogs: avoid them. A line edit plus Enter usually does the same (see E1).
@@ -170,6 +175,10 @@ Check each `Remove-Item` really removed its folder before copying (`-ErrorAction
 - The *Per Vulkan Working Directory* and *All Enabled* scopes need `interface.PREFERENCES.layers_show_scope` = `true` to be visible; seed both.
 - `vkconfig loader --import` names the configuration `<name> (Imported)`, and `<name> (Imported) (2)` on a second import. Use that name for later `--export` and `--delete`.
 - The loader's `VK_LOADER_DEBUG=layer` output contains `Insert instance layer "<name>"` and `Inserted device layer "<name>"` (loader shipped with SDK 1.4.370 beta); match on those when available, on a `LAYER:` line with the layer name otherwise.
+- **An invalid int or float value shows its message 2 s after the last key**, and Enter does nothing. Wait at least 3 s before reading the message boxes, and don't press Enter while a message may come: it presses the default button, *Yes*, which writes the default value. Select the field text with Ctrl+A and type the new value over it, so that no empty value is entered in between.
+- With a static Qt, as in the SDK, a Qt plugin can't be loaded in `vkconfig-gui`: drive it with UI Automation only.
+- On Windows 10, UI Automation doesn't expose the icons of the notification area (I2). The vkconfig icon can be in the hidden icons: click the chevron (the `Button` window at the left of `TrayNotifyWnd`), capture the `ToolbarWindow32` of `NotifyIconOverflowWindow` to find the icon, and right-click it. Before each click, check with `WindowFromPoint` that the point is in the expected taskbar window: the overflow closes on its own. An instance that was killed or crashed can leave a stale icon, which goes away when the mouse moves over it. After a choice, open the menu again and check which items are checked.
+- PowerShell 5.1 turns the stderr lines of a native command into errors when `$ErrorActionPreference` is `Stop`, and stops reading its output: the command can be terminated before vkconfig saves `vkconfig.json`, and the next GUI start shows *crashed during last run*. Run `vkconfig` and `vulkaninfo` with `$ErrorActionPreference = 'Continue'`.
 
 ### 2.6 macOS
 
@@ -683,3 +692,39 @@ Other findings, not fixed:
 48 of the 50 unit tests pass. `vkconfig_test_executable` and `vkconfig_test_executable_manager` fail because `/usr/bin/vkcube` exists (section 2.7).
 
 The whole run, setup and fixes included, took 0:52:38, with 203 requests: 410 input, 261,431 cache write, 48,598,241 cache read and 135,472 output tokens. The marks were set inside the case scripts, so the rows of the cases only measure the scripts, and are not given here.
+
+## 8. Windows run with a static Qt, December 2026
+
+Vulkan Configurator 3.5.4 Debug (`vkconfig-fix-linux-test-bugs` at `7c4c03b06`, then the fix below), built with a static Qt 6.12.1 (`qtbase` only, static MSVC runtime), Vulkan SDK 1.4.370.0-beta1, Vulkan Loader 1.4.370.0, Windows 10 Pro 19045 with a French locale (decimal comma), NVIDIA GeForce RTX 3080 Ti and AMD Radeon RX 6600 XT, not elevated. Claude Opus 5.5.
+
+Only the cases changed for the Linux run that apply to Windows, and the cases whose code the Linux fixes changed, were run. The GUI was driven with UI Automation and guarded mouse and keyboard input, section 2.5.
+
+| Case | Result | Notes |
+|---|---|---|
+| Startup | Fail, fixed | Found outside the plan. With a static Qt, `vkconfig-gui` crashed at startup, in `QHttpHeaders::append`: Qt and vkconfig both defined a global `struct Header` |
+| A1, A2 | Pass | |
+| C4 | Pass | `99999999999` leaves nothing in the file after the next write |
+| C5 | Pass | With the French locale, `80.250000` is written and read back. The reference layer, with an absolute `library_path`, loads in a Debug build |
+| C6, C10, G2, I3 | Pass | |
+| I2 | Pass | The tray icon, in the hidden icons, was right-clicked: each choice of the tray menu keeps vkconfig running with the main window hidden |
+
+The startup crash is fixed on the `vkconfig-fix-linux-test-bugs` branch: the vkconfig struct is renamed `MetaHeader`. Qt 6.8 and 6.9 also define the struct, so a static build of vkconfig with them could crash the same way.
+
+Not run: the other cases of the plan.
+
+| Case | Duration | Requests | Input | Cache write | Cache read | Output |
+|---|---|---|---|---|---|---|
+| Preflight | 0:01:14 | 3 | 6 | 8,726 | 469,167 | 7,851 |
+| A1 | 0:00:33 | 1 | 2 | 827 | 162,237 | 731 |
+| A2 | 0:00:55 | 4 | 8 | 4,983 | 663,647 | 3,430 |
+| C4 | 0:04:26 | 14 | 28 | 21,849 | 2,526,596 | 12,660 |
+| C10 | 0:00:51 | 4 | 8 | 3,399 | 777,277 | 2,717 |
+| C6 | 0:01:07 | 5 | 10 | 7,516 | 995,242 | 3,592 |
+| C5 | 0:02:20 | 12 | 24 | 13,370 | 2,513,943 | 6,004 |
+| G2 | 0:00:58 | 2 | 4 | 2,215 | 435,245 | 1,455 |
+| I3 | 0:00:55 | 3 | 6 | 3,437 | 661,804 | 3,007 |
+| I2 | 0:06:22 | 35 | 70 | 38,559 | 8,394,289 | 25,766 |
+| Restore | 0:00:14 | 0 | 0 | 0 | 0 | 0 |
+| **Whole run** | 0:21:04 | 87 | 174 | 109,122 | 18,454,610 | 69,692 |
+
+C4 and I2 include the time spent on the timing of the int messages and on the notification area, now rules of section 2.5. The build of Qt and the investigation of the startup crash are not included.
