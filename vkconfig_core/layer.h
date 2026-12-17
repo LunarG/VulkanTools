@@ -64,6 +64,10 @@ const char* GetToken(LayerValidated status);
 
 LayerValidated GetLayerValidated(const char* token);
 
+// Whether the manifest's top-level "schema_validated" value states that it was validated against the layer manifest schema at
+// build time. A missing or non-boolean value means it was not.
+bool IsSchemaValidated(const QJsonObject& json_root_object);
+
 struct LayerId {
     Path manifest_path;
     std::string key;

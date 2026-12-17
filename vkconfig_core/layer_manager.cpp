@@ -655,6 +655,9 @@ LayerLoadStatus LayerManager::LoadLayers(const Path& layer_path, LayerType type,
     LayerLoadStatus status = LAYER_LOAD_ADDED;
     const std::string& last_modified = layer_path.LastModified();
 
+    // A manifest validated at build time is not validated again, even when manifest validation is enabled
+    const bool schema_validated = ::IsSchemaValidated(json_root_object);
+
     if (json_root_object.value("layers") != QJsonValue::Undefined) {
         const QJsonArray& json_layers_array = json_root_object.value("layers").toArray();
 
@@ -677,7 +680,8 @@ LayerLoadStatus LayerManager::LoadLayers(const Path& layer_path, LayerType type,
 
             if (this->validate_manifests &&
                 (descriptor.last_modified != last_modified || descriptor.validated != LAYER_VALIDATE_PASS)) {
-                descriptor.validated = this->Validate(layer_path, json_text, configurator_mode);
+                descriptor.validated =
+                    schema_validated ? LAYER_VALIDATE_PASS : this->Validate(layer_path, json_text, configurator_mode);
                 descriptor.last_modified = last_modified;
             }
 
@@ -704,7 +708,8 @@ LayerLoadStatus LayerManager::LoadLayers(const Path& layer_path, LayerType type,
 
         if (this->validate_manifests &&
             (descriptor.last_modified != last_modified || descriptor.validated != LAYER_VALIDATE_PASS)) {
-            descriptor.validated = this->Validate(layer_path, json_text, configurator_mode);
+            descriptor.validated =
+                schema_validated ? LAYER_VALIDATE_PASS : this->Validate(layer_path, json_text, configurator_mode);
             descriptor.last_modified = last_modified;
         }
 
