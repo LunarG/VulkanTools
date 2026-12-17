@@ -533,7 +533,7 @@ void TabDiagnostics::on_refresh_log() {
 
             QMessageBox alert;
             alert.setWindowTitle("Vulkan Loader Log is disabled");
-            alert.setText("Do you want enable Vulkan Loader log?");
+            alert.setText("Do you want to enable the Vulkan Loader log?");
             alert.setInformativeText("If you are not, the Vulkan Loader log will be essentially empty...");
             alert.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
             alert.setDefaultButton(QMessageBox::Yes);
