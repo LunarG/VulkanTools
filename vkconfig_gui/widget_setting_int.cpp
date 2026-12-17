@@ -83,6 +83,8 @@ void WidgetSettingInt::Refresh(RefreshAreas refresh_areas) {
         this->field->blockSignals(true);
         this->field->setText(format("%d", this->data().value).c_str());
         this->field->blockSignals(false);
+
+        this->committed_value = this->data().value;
     }
 }
 
@@ -133,6 +135,7 @@ void WidgetSettingInt::OnErrorValue() {
         alert.setCheckBox(new QCheckBox("Do not show again."));
         if (alert.exec() == QMessageBox::Yes) {
             this->data().value = this->meta.default_value;
+            this->committed_value = this->meta.default_value;
             this->field->setText(format("%d", this->meta.default_value).c_str());
             this->field->setPalette(default_palette);
             this->Resize();
@@ -149,6 +152,8 @@ void WidgetSettingInt::OnErrorValue() {
 
 void WidgetSettingInt::OnValidValue() {
     this->timer_valid->stop();
+
+    this->committed_value = this->data().value;
 
     Configurator& configurator = Configurator::Get();
     ::CheckMessage(configurator.ignored_messages, this->meta.messages, this->data_set);
@@ -177,6 +182,8 @@ void WidgetSettingInt::OnTextEdited(const QString& new_value) {
         this->field->setPalette(default_palette);
         this->timer_valid->start(500);
     } else {
+        // Typing "99999999999" made "999999999" the value before the input became out of range
+        this->data().value = this->committed_value;
         this->timer_error->start(2000);
     }
 }
