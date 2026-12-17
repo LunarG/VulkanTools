@@ -14,22 +14,26 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""macOS helpers for the Vulkan Configurator manual test plan: isolated environment, CLI and GUI driver client.
+"""macOS and Linux helpers for the Vulkan Configurator manual test plan: isolated environment, CLI and GUI driver client.
 
 Environment variables:
   VKC_BUILD      CMake build folder of the commit under test
-  VULKAN_SDK     SDK under test, e.g. ~/VulkanSDK/1.4.370.0/macOS
-  VKC_DRIVER     vkconfig_driver.dylib built by build_driver.sh
+  VULKAN_SDK     SDK under test, e.g. ~/VulkanSDK/1.4.370.0/macOS or ~/vulkan/1.4.370.0/x86_64
+  VKC_DRIVER     vkconfig_driver.dylib or .so built by build_driver_macos.sh or build_driver_linux.sh
   VKC_TEST_ROOT  throwaway folder. Keep its path under 60 characters: it holds Unix sockets
 
-Importing this module backs up the vkconfig preferences of the user, they are restored on exit.
+On macOS, importing this module backs up the vkconfig preferences of the user, they are restored on exit. On Linux, they
+are in HOME, which is isolated.
 """
 import atexit
 import json
 import os
 import socket
 import subprocess
+import sys
 import time
+
+MACOS = sys.platform == "darwin"
 
 BUILD = os.environ["VKC_BUILD"]
 SDK = os.environ["VULKAN_SDK"]
@@ -45,9 +49,15 @@ CONFIGS = f"{DATA}/lunarg-vkconfig/configurations"
 LOADER = f"{DATA}/loader_settings.d/vk_loader_settings.json"
 LAYER = f"{DATA}/settings.d/vk_layer_settings.txt"
 CLI = f"{BUILD}/vkconfig_cmd/vkconfig"
-APP = f"{BUILD}/vkconfig_gui/vkconfig-gui.app/Contents/MacOS/vkconfig-gui"
 INFO = f"{SDK}/bin/vulkaninfo"
-CUBE = "/Applications/vkcube.app/Contents/MacOS/vkcube"
+if MACOS:
+    APP = f"{BUILD}/vkconfig_gui/vkconfig-gui.app/Contents/MacOS/vkconfig-gui"
+    CUBE = "/Applications/vkcube.app/Contents/MacOS/vkcube"
+    PRELOAD = "DYLD_INSERT_LIBRARIES"
+else:
+    APP = f"{BUILD}/vkconfig_gui/vkconfig-gui"
+    CUBE = f"{SDK}/bin/vkcube"
+    PRELOAD = "LD_PRELOAD"
 PREFERENCES = "com.lunarg.vkconfig"
 
 for folder in (HOME, TMP):
@@ -58,9 +68,20 @@ for folder in (HOME, TMP):
 
 
 def env(**extra):
-    """Environment of every process under test. A None value removes the variable."""
-    result = {k: v for k, v in os.environ.items() if not k.startswith(("VK_", "VKC_", "DYLD_"))}
+    """Environment of every process under test. A None value removes the variable.
+
+    On Linux, the XDG base directories would bypass HOME, and VK_ADD_LAYER_PATH, set by setup-env.sh, is how the Vulkan
+    Loader finds the layers of an SDK that is not installed system-wide: it is kept.
+    """
+    keep = () if MACOS else ("VK_ADD_LAYER_PATH",)
+    dropped = ("VK_", "VKC_", "DYLD_", "LD_PRELOAD", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME")
+    result = {k: v for k, v in os.environ.items() if k in keep or not k.startswith(dropped)}
     result.update(HOME=HOME, TMPDIR=TMP, VULKAN_SDK=SDK)
+    if not MACOS:
+        # The platform theme translates the message box buttons, which are found by their text
+        result.update(LANG="C.UTF-8", LANGUAGE="en")
+        result.pop("LC_ALL", None)
+        result.pop("LC_MESSAGES", None)
     for key, value in extra.items():
         if value is None:
             result.pop(key, None)
@@ -146,7 +167,7 @@ class Gui:
         self.log = open(f"{ROOT}/gui.log", "w+")
         self.start = time.time()
         self.p = subprocess.Popen([APP], cwd=cwd or ROOT, stdout=self.log, stderr=self.log,
-                                  env=env(DYLD_INSERT_LIBRARIES=DRIVER, VKC_DRIVER_SOCKET=self.socket_path, **extra))
+                                  env=env(**{PRELOAD: DRIVER}, VKC_DRIVER_SOCKET=self.socket_path, **extra))
         Gui.running.append(self)
         while not os.path.exists(self.socket_path):
             assert self.p.poll() is None and time.time() - self.start < timeout, f"no driver, exit {self.p.poll()}"
@@ -167,7 +188,7 @@ class Gui:
                 data += chunk
         reply = json.loads(data)
         assert reply["ok"], (cmd, args, reply)
-        if cmd not in ("windows", "get", "tree", "rows", "grab"):
+        if cmd not in ("windows", "qwindows", "menu_result", "get", "tree", "rows", "grab"):
             time.sleep(0.4)
         return reply
 
@@ -209,8 +230,9 @@ class Gui:
     def context(self, configuration, action):
         """Context menu of the configurations list, the first action containing the text is triggered."""
         items = self.get("configurations_list")["items"]
-        self.send("context", name="configurations_list", row=items.index(configuration))
-        self.send("click", id=self.wait_window("QMenu")["id"], text=action)
+        self.send("context", name="configurations_list", row=items.index(configuration), action=action)
+        result = self.send("menu_result")["result"]
+        assert action in result, f"context menu: {result or 'not shown'}"
 
     def message(self, button="OK", timeout=20, check=False):
         """Wait for a message box, press a button and return the box. check=True ticks "Do not show again."."""
@@ -256,12 +278,14 @@ def _export_preferences():
 def _restore():
     while Gui.running:
         Gui.running.pop().kill()
-    subprocess.run(["defaults", "delete", PREFERENCES], capture_output=True)
-    subprocess.run(["defaults", "import", PREFERENCES, "-"], input=_preferences, check=True)
+    if MACOS:
+        subprocess.run(["defaults", "delete", PREFERENCES], capture_output=True)
+        subprocess.run(["defaults", "import", PREFERENCES, "-"], input=_preferences, check=True)
 
 
 assert not other_instances(), "close the running Vulkan Configurator first"
-_preferences = _export_preferences()
-with open(f"{ROOT}/{PREFERENCES}.{int(time.time())}.plist", "wb") as backup:
-    backup.write(_preferences)
+if MACOS:
+    _preferences = _export_preferences()
+    with open(f"{ROOT}/{PREFERENCES}.{int(time.time())}.plist", "wb") as backup:
+        backup.write(_preferences)
 atexit.register(_restore)
