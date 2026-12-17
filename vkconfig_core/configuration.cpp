@@ -34,6 +34,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QVariant>
+#include <QApplication>
 #include <QMessageBox>
 
 #include <cassert>
@@ -314,6 +315,13 @@ bool Configuration::Save(const Path& full_path, bool export_mode) const {
     const bool result = json_file.open(QIODevice::WriteOnly | QIODevice::Text);
 
     if (!result) {
+        // The command line has no QApplication, hence no message box
+        if (qobject_cast<QApplication*>(QCoreApplication::instance()) == nullptr) {
+            fprintf(stderr, "vkconfig: [ERROR] Could not save the '%s' configuration file to '%s'.\n", this->key.c_str(),
+                    absolute_path.c_str());
+            return false;
+        }
+
         QMessageBox alert;
         alert.setText("Could not save the configuration file!");
         alert.setWindowTitle(this->key.c_str());
