@@ -8270,6 +8270,9 @@ void dump_VkDriverId(const VkDriverId object, const ApiDumpSettings& settings, c
         case VK_DRIVER_ID_MESA_DORAJI:
             dump_enum<Format>(settings, "VK_DRIVER_ID_MESA_DORAJI", static_cast<uint32_t>(object));
             break;
+        case VK_DRIVER_ID_MESA_ETNAVK:
+            dump_enum<Format>(settings, "VK_DRIVER_ID_MESA_ETNAVK", static_cast<uint32_t>(object));
+            break;
         default:
             dump_enum_with_value<Format>(settings, "UNKNOWN", static_cast<uint32_t>(object));
     }
